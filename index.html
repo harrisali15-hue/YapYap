@@ -59,6 +59,8 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--ring
 .sw{display:flex;align-items:center;gap:8px}.sw input{width:18px;height:18px;padding:0}
 .hb{display:flex;justify-content:center;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line)}.hb button{background:none;padding:4px 10px;font-size:22px;border-radius:12px;line-height:1.2}.hb button:hover{background:var(--bg)}
 img.av{object-fit:cover}
+.sys{align-self:center;color:var(--mut);font-size:12px;background:var(--card);border-radius:999px;padding:3px 12px;margin:4px 0;text-align:center}
+.ban{background:var(--mine);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
 .aw{position:relative;flex:none}.od{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2fbf71;border:2px solid var(--card)}
 .typ{display:flex;align-items:center;gap:6px}.mention{font-weight:700}.m:not(.me) .mention{color:var(--acc)}.m:not(.me) .mention.me{background:var(--mine);border-radius:6px;padding:0 3px}
 .mp{display:none;background:var(--card);border-top:1px solid var(--line);max-height:170px;overflow:auto}.mp.on{display:block}
@@ -78,8 +80,9 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;overflow-x:hidden}
 <body>
 <div id="app"></div>
 <script>
-const VERSION='1.8.0';
+const VERSION='1.9.0';
 const CHANGELOG=[
+{v:'1.9.0',date:'2026-11-30',notes:['Admin: temporary read-only bans with a countdown, plus unban requests you can approve or reject','Banned people can still read, receive and mark messages as seen, but cannot send anything','Group creators can mute a member for 1 to 24 hours; everyone sees a small notice','Notices in group chats when someone is muted, added, removed or leaves','Admin: Contacts view, Message button, profile pictures and display names across the panel','Every group message shows the sender picture next to their name','See how many devices you are signed in on (Settings); admin sees it for everyone','Group messages: only the author can see who has read them','Group messages now stay 48 hours; private messages stay 24 hours after being read']},
 {v:'1.8.0',date:'2026-11-26',notes:['Typing indicators show who is typing, with their picture and name','Online status (green dot): you only show as online while Yap is on screen','Chats reopen exactly where you left off, and open at the latest messages the first time','@mentions in groups: type @ to pick a member; mentions are highlighted and flagged in the chat list','Message anyone in a group from the member list','Notification sound when a message arrives while Yap is in the background (Settings > Notification sound)','Tab title shows your unread count']},
 {v:'1.7.3',date:'2026-11-15',notes:['Long messages and long links now wrap inside the bubble instead of scrolling sideways','If you change the theme and press Back without pressing Set, Yap asks whether to keep it']},
 {v:'1.7.2',date:'2026-11-14',notes:['Small screens (phones, watches) work like WhatsApp: your chat list fills the screen and tapping a chat opens it full screen','Chat list can be hidden on bigger screens with the « button, and shown again with ☰ in the chat header']},
@@ -111,17 +114,17 @@ async function fn(name,body,auth){
   catch(e){return{ok:false,d:{error:'No connection'}}}
 }
 const adm=b=>fn('admin-users',b,true);
-function setU(p){S.users[K(p.id)]={id:p.id,username:p.username,display:p.display_name,real:p.admin_name,admin:p.is_admin,on:p.is_active,pic:p.avatar_path?pubUrl(p.avatar_path):null,ap:p.avatar_path,status:p.status||'',priv:!!p.is_private}}
+function setU(p){S.users[K(p.id)]={id:p.id,username:p.username,display:p.display_name,real:p.admin_name,admin:p.is_admin,on:p.is_active,pic:p.avatar_path?pubUrl(p.avatar_path):null,ap:p.avatar_path,status:p.status||'',priv:!!p.is_private,ban:p.banned_until}}
 async function loadAll(){
-  const{data:cm}=await sb.from('conversation_members').select('conversation_id,user_id,conversations(id,is_group,name,image_path,created_by,created_at)');
-  const by={};for(const r of cm||[])(by[r.conversation_id]=by[r.conversation_id]||{c:r.conversations,uids:[]}).uids.push(r.user_id);
+  const{data:cm}=await sb.from('conversation_members').select('conversation_id,user_id,muted_until,conversations(id,is_group,name,image_path,created_by,created_at)');
+  const by={};for(const r of cm||[]){const b=(by[r.conversation_id]=by[r.conversation_id]||{c:r.conversations,uids:[],mu:{}});b.uids.push(r.user_id);if(r.muted_until)b.mu[r.user_id]=r.muted_until}
   const ids=[...new Set((cm||[]).map(r=>r.user_id).concat(S.uid))];
   const{data:ps}=await sb.from('profiles').select('*').in('id',ids);(ps||[]).forEach(setU);ids.forEach(i=>{const k=K(i);if(!S.users[k])S.users[k]={id:i,username:'unknown',display:'Unknown user',on:false}});
   const old=Object.fromEntries(S.chats.map(c=>[c.id,c]));
-  S.chats=Object.values(by).filter(x=>x.c).map(x=>Object.assign(old[x.c.id]||{msgs:[]},{id:x.c.id,group:x.c.is_group,name:x.c.name,img:x.c.image_path?pubUrl(x.c.image_path):null,imgp:x.c.image_path,creator:x.c.created_by,created:new Date(x.c.created_at),uids:x.uids,members:x.uids.map(K)}));
+  S.chats=Object.values(by).filter(x=>x.c).map(x=>Object.assign(old[x.c.id]||{msgs:[]},{id:x.c.id,group:x.c.is_group,name:x.c.name,img:x.c.image_path?pubUrl(x.c.image_path):null,imgp:x.c.image_path,creator:x.c.created_by,created:new Date(x.c.created_at),uids:x.uids,mu:x.mu||{},members:x.uids.map(K)}));
   await Promise.all(S.chats.map(loadMsgs));
-  const rqr=await sb.rpc('my_requests');S.reqs=rqr.data||[];const bl=await sb.from('blocks').select('blocked_id');S.blocked=new Set((bl.data||[]).map(r=>r.blocked_id));
-  if(S.users.me&&S.users.me.admin){const r=await sb.from('reset_requests').select('id',{count:'exact',head:true}).eq('status','open');const r2=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');S.reqN=(r.count||0)+(r2.count||0)}
+  const rqr=await sb.rpc('my_requests');S.reqs=rqr.data||[];const bl=await sb.from('blocks').select('blocked_id');S.blocked=new Set((bl.data||[]).map(r=>r.blocked_id));S.ubReq=null;if(isBanned('me')){const q=await sb.from('unban_requests').select('status,created_at').eq('user_id',S.uid).order('created_at',{ascending:false}).limit(1);S.ubReq=(q.data||[])[0]||null}
+  if(S.users.me&&S.users.me.admin){const r=await sb.from('reset_requests').select('id',{count:'exact',head:true}).eq('status','open');const r2=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');const r3=await sb.from('unban_requests').select('id',{count:'exact',head:true}).eq('status','open');S.reqN=(r.count||0)+(r2.count||0)+(r3.count||0)}
 }
 async function loadMsgs(c){
   const{data:ms}=await sb.from('messages').select('*').eq('conversation_id',c.id).order('created_at');
@@ -131,17 +134,17 @@ async function loadMsgs(c){
   const nowT=Date.now(),need=paths.filter(p=>!(UC[p]&&UC[p].e>nowT+600000));
   if(need.length){const{data}=await sb.storage.from('chat-images').createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl)UC[d.path]={u:d.signedUrl,e:nowT+3600000}})}
   paths.forEach(p=>{if(UC[p])urls[p]=UC[p].u});
-  const rc={},rxm={},myr=new Set();(a.data||[]).forEach(r=>{rc[r.message_id]=(rc[r.message_id]||0)+1;if(r.user_id===S.uid)myr.add(r.message_id)});(b.data||[]).forEach(r=>{(rxm[r.message_id]=rxm[r.message_id]||{})[K(r.user_id)]=r.emoji});
+  const rc={},rxm={},myr=new Set(),rdr={};(a.data||[]).forEach(r=>{rc[r.message_id]=(rc[r.message_id]||0)+1;if(r.user_id===S.uid)myr.add(r.message_id);else(rdr[r.message_id]=rdr[r.message_id]||[]).push(r.user_id)});(b.data||[]).forEach(r=>{(rxm[r.message_id]=rxm[r.message_id]||{})[K(r.user_id)]=r.emoji});
   const PL={};(pl.data||[]).forEach(p=>{PL[p.message_id]={anon:p.anon,change:p.allow_change,rev:p.revealed,o:[],total:0}});
   (po.data||[]).forEach(o=>{if(PL[o.message_id])PL[o.message_id].o.push({id:o.id,t:o.label,n:null,v:[]})});
   (pst.data||[]).forEach(r=>{const p=PL[r.message_id];if(!p)return;const o=p.o.find(x=>x.id===r.option_id);if(!o)return;o.n=r.n;o.v=(r.voters||[]).map(K);p.total=r.total;if(r.mine)p.my=o.id});
-  c.msgs=L.map(m=>({id:m.id,from:K(m.sender_id),text:PL[m.id]?null:m.body,img:urls[m.image_path]||null,path:m.image_path,t:new Date(m.created_at),read:(rc[m.id]||0)>=c.uids.length-1,reply:m.reply_to,ttl:m.ttl_seconds,kept:m.kept_by?K(m.kept_by):null,rx:rxm[m.id],mr:myr.has(m.id),once:m.view_once,seen:seen.has(m.id),poll:PL[m.id]&&Object.assign(PL[m.id],{q:m.body})}));
+  c.msgs=L.map(m=>({id:m.id,from:K(m.sender_id),text:PL[m.id]?null:m.body,img:urls[m.image_path]||null,path:m.image_path,t:new Date(m.created_at),read:(rc[m.id]||0)>=c.uids.length-1,reply:m.reply_to,ttl:m.ttl_seconds,kept:m.kept_by?K(m.kept_by):null,rx:rxm[m.id],mr:myr.has(m.id),readers:rdr[m.id]||[],kind:m.kind,once:m.view_once,seen:seen.has(m.id),poll:PL[m.id]&&Object.assign(PL[m.id],{q:m.body})}));
 }
 async function refreshAll(){return refreshWith(loadAll)}
 async function refreshSome(ids){return refreshWith(()=>Promise.all(ids.map(id=>S.chats.find(c=>c.id===id)).filter(Boolean).map(loadMsgs)))}
 async function refreshWith(load){
   const old=new Set(S.chats.flatMap(c=>c.msgs.map(m=>m.id)));await load();
-  let nw=null;S.chats.forEach(c=>c.msgs.forEach(m=>{if(!old.has(m.id)&&m.from!=='me'){if(c.typers)delete c.typers[m.from];if(S.ready)nw=m}}));if(nw){if(isActive())beep(520);else notifSound();if(Date.now()-nw.t<30000)fx(nw.text)}
+  let nw=null;S.chats.forEach(c=>c.msgs.forEach(m=>{if(!old.has(m.id)&&m.from!=='me'&&m.kind!=='system'){if(c.typers)delete c.typers[m.from];if(S.ready)nw=m}}));if(nw){if(isActive())beep(520);else notifSound();if(Date.now()-nw.t<30000)fx(nw.text)}
   const c=S.chats.find(x=>x.id===S.cur);if(c){if(S.draw)S.draw();markRead(c.id);const ct=document.getElementById('ct');if(ct)ct.textContent=title(c);const cs=document.getElementById('cs');if(cs)cs.textContent=subTitle(c)}sideRefresh();
 }
 let rt,pend=new Set(),fullN=false;
@@ -150,7 +153,7 @@ const live=p=>{const t=p&&p.table,cid=p&&((p.new&&p.new.conversation_id)||(p.old
   clearTimeout(rt);rt=setTimeout(async()=>{if(fullN||!S.ready){fullN=false;pend.clear();return refreshAll()}const ids=[...pend];pend.clear();await refreshSome(ids)},300)};
 let tt=0;function typing(c,stop){const n=Date.now();if(!S.ch)return;if(!stop&&n-tt<2000)return;tt=n;S.ch.send({type:'broadcast',event:'typing',payload:{c:c.id,u:S.uid,stop:!!stop}})}
 function typingIn(p){const c=S.chats.find(x=>x.id===p.c);if(!c||p.u===S.uid)return;c.typers=c.typers||{};if(p.stop)delete c.typers[p.u];else c.typers[p.u]=Date.now()+20000;if(S.cur===c.id&&S.draw)S.draw()}
-async function sendMsg(c,v,img,rep,ttl,once){const{error}=await sb.from('messages').insert({conversation_id:c.id,sender_id:S.uid,body:v||null,image_path:img||null,reply_to:rep||null,ttl_seconds:ttl||null,view_once:!!once});if(error)toast('Could not send');await refreshAll()}
+async function sendMsg(c,v,img,rep,ttl,once){const{error}=await sb.from('messages').insert({conversation_id:c.id,sender_id:S.uid,body:v||null,image_path:img||null,reply_to:rep||null,ttl_seconds:ttl||null,view_once:!!once});if(error)toast(/banned|muted/i.test(error.message||'')?error.message:'Could not send');await refreshAll()}
 async function deleteMsg(m){if(m.path)await sb.storage.from('chat-images').remove([m.path]);await sb.from('messages').delete().eq('id',m.id);await refreshAll()}
 async function startDM(id,o){const{data,error}=await sb.rpc('create_dm',{other:id});if(error)return toast('Could not start that chat');o.remove();await loadAll();S.cur=data;app()}
 async function mkGroup(name,ids,o){const{data,error}=await sb.rpc('create_group',{group_name:name,member_ids:ids});if(error)return toast('Could not create the group');o.remove();await loadAll();S.cur=data;app()}
@@ -167,7 +170,7 @@ function groupInfo(c){
   const done=async()=>{o.remove();await loadAll();app()};
   pf.onchange=()=>pic(pf.files[0],async b=>{const p=S.uid+'/grp-'+c.id+'-'+Date.now()+'.jpg';const{error}=await sb.storage.from('avatars').upload(p,b,{contentType:'image/jpeg'});if(error)return er.textContent='Upload failed';const r=await sb.rpc('set_group_image',{conv:c.id,path:p});if(r.error)return er.textContent='Could not set the photo';if(c.imgp)await sb.storage.from('avatars').remove([c.imgp]);done()});
   const add=async()=>{const s=q.value.trim();if(!s)return;const{data}=await sb.rpc('find_user',{uname:s});const u=data&&data[0];if(!u)return er.textContent='No one with that exact username.';if(c.uids.includes(u.id))return er.textContent='Already in the group.';const x=await sb.rpc('add_group_member',{conv:c.id,uid:u.id});if(x.error)return er.textContent='Could not add them.';toast(x.data==='requested'?'Invite sent. They need to accept it.':'Added.');done()};
-  const members=c.uids.map(id=>{const k=K(id),u=S.users[k]||{};return h('div',{class:'row',style:'cursor:default'},h('div',{class:'aw'},av(nm(k),32,k),isOnline(k)?h('span',{class:'od'}):null),h('div',{class:'t2',style:'cursor:pointer',onclick:()=>{o.remove();profileView(k)}},h('b',{},nm(k)+(id===c.creator?' (creator)':'')),h('small',{},u.real||('@'+(u.username||'unknown')))),id!==S.uid&&h('button',{class:'s',onclick:async()=>{const u=S.users[k];const{data,error}=await sb.rpc('request_chat',{other:u.id});if(error)return er.textContent='Could not start that chat.';o.remove();if(data){await loadAll();S.cur=data;app()}else toast('Request sent. They need to accept it first.')}},'Message'),mine&&id!==S.uid&&h('button',{class:'s',onclick:async()=>{if(await ask('Remove '+nm(k)+' from the group?','Remove',1)){const x=await sb.rpc('remove_group_member',{conv:c.id,uid:id});if(x.error)return er.textContent='Could not remove them.';done()}}},'Remove'))});
+  const members=c.uids.map(id=>{const k=K(id),u=S.users[k]||{};return h('div',{class:'row',style:'cursor:default'},h('div',{class:'aw'},av(nm(k),32,k),isOnline(k)?h('span',{class:'od'}):null),h('div',{class:'t2',style:'cursor:pointer',onclick:()=>{o.remove();profileView(k)}},h('b',{},nm(k)+(id===c.creator?' (creator)':'')),h('small',{},(u.real||('@'+(u.username||'unknown')))+(isBanned(k)?' · ⛔ banned':'')+(muteLeft(c,id)?' · 🔇 muted':''))),mine&&id!==S.uid&&h('button',{class:'s',onclick:()=>muteDlg(c,id,done)},muteLeft(c,id)?'Muted':'Mute'),id!==S.uid&&h('button',{class:'s',onclick:async()=>{const u=S.users[k];const{data,error}=await sb.rpc('request_chat',{other:u.id});if(error)return er.textContent='Could not start that chat.';o.remove();if(data){await loadAll();S.cur=data;app()}else toast('Request sent. They need to accept it first.')}},'Message'),mine&&id!==S.uid&&h('button',{class:'s',onclick:async()=>{if(await ask('Remove '+nm(k)+' from the group?','Remove',1)){const x=await sb.rpc('remove_group_member',{conv:c.id,uid:id});if(x.error)return er.textContent='Could not remove them.';done()}}},'Remove'))});
   o=modal(h('h3',{},'Group info'),h('div',{style:'display:flex;align-items:center;gap:12px'},cav(c,56),mine&&h('button',{class:'s',onclick:()=>pf.click()},'Change photo'),pf),
     mine?h('div',{class:'f'},rn,h('button',{onclick:async()=>{const v=rn.value.trim();if(!v)return;const x=await sb.rpc('rename_group',{conv:c.id,new_name:v});x.error?er.textContent='Could not rename.':done()}},'Rename')):h('b',{},c.name),
     h('div',{class:'mut'},c.uids.length+' members'),...members,mine&&h('div',{class:'f'},q,h('button',{onclick:add},'Add')),er,
@@ -212,6 +215,7 @@ async function boot(){
       .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members'},live)
       .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},live)
       .on('postgres_changes',{event:'*',schema:'public',table:'chat_requests'},live)
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},()=>live({table:'x'}))
       .on('broadcast',{event:'poll'},()=>live({table:'reactions'})).on('broadcast',{event:'typing'},({payload})=>typingIn(payload)).on('presence',{event:'sync'},()=>{S.online=new Set(Object.keys(S.ch.presenceState()));sideRefresh();const c=S.chats.find(x=>x.id===S.cur),cs=document.getElementById('cs');if(c&&cs)cs.textContent=subTitle(c)}).subscribe(st=>{if(st==='SUBSCRIBED')trackPresence()});
     setInterval(()=>{if(document.visibilityState==='visible')refreshAll()},60000);window.addEventListener('focus',trackPresence);window.addEventListener('blur',trackPresence);window.addEventListener('pagehide',()=>{if(S.ch)S.ch.untrack()});setInterval(trackPresence,30000);setInterval(()=>{if(S.draw&&S.cur)S.draw()},3000);document.addEventListener('visibilitychange',()=>{trackPresence();if(document.visibilityState==='visible'){if(S.cur)markRead(S.cur);if(S.ready)refreshAll()}});
   }
@@ -348,7 +352,7 @@ function passCard(){
 }
 function reqCard(rq,ps){
   if(!rq||!rq.length)return null;
-  return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Password requests'),...rq.map(r=>{const p=(ps||[]).find(x=>x.id===r.user_id);return h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},h('span',{},p?(p.admin_name||p.username)+' (@'+p.username+')':'Unknown'),h('button',{onclick:async()=>{const x=await adm({action:'reset_password',user_id:r.user_id});admin(x.ok?'Reset done. They can now choose a new password.':x.d.error)}},'Reset'))}));
+  return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Password requests'),...rq.map(r=>{const p=(ps||[]).find(x=>x.id===r.user_id);return h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},h('span',{style:'display:flex;align-items:center;gap:8px'},p?avP(p,28):null,p?(p.display_name||p.username)+' (@'+p.username+')':'Unknown'),h('button',{onclick:async()=>{const x=await adm({action:'reset_password',user_id:r.user_id});admin(x.ok?'Reset done. They can now choose a new password.':x.d.error)}},'Reset'))}));
 }
 function usageCard(u){
   if(!u)return null;
@@ -358,7 +362,7 @@ function usageCard(u){
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault()},{passive:false}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelectorAll('.ov');if(o.length)o[o.length-1].remove()}});
 const lastT=c=>c.msgs.length?c.msgs[c.msgs.length-1].t.getTime():(c.created?c.created.getTime():0);
-const unreadN=c=>(c.id===S.cur&&document.visibilityState==='visible')?0:c.msgs.filter(m=>m.from!=='me'&&!m.mr).length;
+const unreadN=c=>(c.id===S.cur&&document.visibilityState==='visible')?0:c.msgs.filter(m=>m.from!=='me'&&!m.mr&&m.kind!=='system').length;
 const shortT=d=>{const t=new Date(),y=new Date(Date.now()-864e5);return d.toDateString()===t.toDateString()?tm(d):d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString([],{day:'numeric',month:'short'})};
 function reqBox(){
   if(!S.reqs||!S.reqs.length)return null;
@@ -373,7 +377,7 @@ function privacyCard(){
 function profileView(id){
   const u=S.users[id];if(!u)return;
   const mine=id==='me',blocked=S.blocked.has(u.id);
-  const o=modal(h('div',{style:'display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center'},av(nm(id),84,id),h('h3',{},nm(id)),u.real&&h('div',{},u.real),h('div',{class:'mut'},'@'+u.username),u.status&&h('div',{},u.status)),
+  const o=modal(h('div',{style:'display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center'},av(nm(id),84,id),h('h3',{},nm(id)),u.real&&h('div',{},u.real),h('div',{class:'mut'},'@'+u.username),u.status&&h('div',{},u.status),isBanned(id)&&h('div',{class:'er'},'⛔ Banned by an admin')),
     !mine&&h('div',{class:'acts col'},h('button',{class:'s',onclick:async()=>{if(blocked)await sb.from('blocks').delete().eq('blocker_id',S.uid).eq('blocked_id',u.id);else await sb.from('blocks').insert({blocker_id:S.uid,blocked_id:u.id});o.remove();await loadAll();app();toast(blocked?'Unblocked':'Blocked')}},blocked?'Unblock':'Block'),h('button',{class:'d',onclick:()=>{o.remove();reportDlg(id)}},'Report')),
     h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Close')));
 }
@@ -399,7 +403,7 @@ try{S.nsound=localStorage.getItem('yy-ns')!=='0'}catch(e){S.nsound=true}
 const isActive=()=>document.visibilityState==='visible'&&(!document.hasFocus||document.hasFocus());
 function trackPresence(){if(!S.ch)return;if(isActive())S.ch.track({t:Date.now()});else S.ch.untrack()}
 const isOnline=id=>S.online&&S.online.has(id==='me'?S.uid:id);
-const subTitle=c=>c.group?c.members.map(nm).join(', '):(isOnline(other(c))?'online':((S.users[other(c)]||{}).status||'@'+((S.users[other(c)]||{}).username||'unknown')));
+const subTitle=c=>c.group?c.members.map(nm).join(', '):(isBanned(other(c))?'⛔ Banned by an admin':isOnline(other(c))?'online':((S.users[other(c)]||{}).status||'@'+((S.users[other(c)]||{}).username||'unknown')));
 const avWrap=(c,n)=>h('div',{class:'aw'},cav(c,n),(!c.group&&isOnline(other(c)))?h('span',{class:'od'}):null);
 function typerKey(c){const n=Date.now();return Object.keys(c.typers||{}).filter(u=>c.typers[u]>n).sort().join(',')}
 function typingBubble(c){
@@ -428,6 +432,61 @@ function soundCard(){
   return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Notification sound'),nb,h('div',{class:'mut'},'Plays a short sound when a message arrives while Yap is in the background. Works best on laptops, and stops if your browser puts the tab to sleep.'));
 }
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}));
+const isBanned=id=>{const u=S.users[id];return !!(u&&u.ban&&new Date(u.ban)>Date.now())};
+const isBannedP=p=>!!(p.banned_until&&new Date(p.banned_until)>Date.now());
+const muteLeft=(c,id)=>{const t=c.mu&&c.mu[id];return t&&new Date(t)>Date.now()?new Date(t)-Date.now():0};
+const avP=(p,n)=>p.avatar_path?h('img',{class:'av',src:pubUrl(p.avatar_path),alt:'',style:'width:'+n+'px;height:'+n+'px'}):av(p.display_name||p.username,n);
+function fmtLeft(ms){const t=Math.max(0,Math.floor(ms/1000)),d=Math.floor(t/86400),hh=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),x=t%60;return d?d+'d '+hh+'h':hh?hh+'h '+('0'+m).slice(-2)+'m':m+'m '+('0'+x).slice(-2)+'s'}
+const fmtDur=n=>n%24===0?(n/24)+' day'+(n/24===1?'':'s'):n+' hour'+(n===1?'':'s');
+function sendBlock(c){if(isBanned('me'))return 'You are banned from sending messages for now.';if(muteLeft(c,S.uid))return 'You are muted in this group.';return ''}
+function banBar(){
+  if(!isBanned('me'))return null;
+  const u=S.users.me,rq=S.ubReq;
+  return h('div',{class:'ban'},h('span',{},'⛔ You can read but not send. Back in '),h('b',{class:'bancd','data-until':u.ban},fmtLeft(new Date(u.ban)-Date.now())),
+    rq&&rq.status==='open'?h('span',{class:'mut'},'Unban request sent'):h('button',{class:'s',onclick:unbanDlg},rq&&rq.status==='rejected'?'Request again':'Request Unban'));
+}
+function muteBar(c){
+  const t=c.mu&&c.mu[S.uid];if(!t||new Date(t)<=Date.now())return null;
+  return h('div',{class:'ban'},h('span',{},'🔇 You are muted in this group. You can message again in '),h('b',{class:'bancd','data-until':t},fmtLeft(new Date(t)-Date.now())));
+}
+setInterval(()=>{let gone=false;document.querySelectorAll('.bancd').forEach(e=>{const left=new Date(e.getAttribute('data-until'))-Date.now();if(left<=0)gone=true;else e.textContent=fmtLeft(left)});
+  if(gone&&S.ready){if(S.users.me&&S.users.me.ban&&new Date(S.users.me.ban)<=Date.now())S.users.me.ban=null;S.chats.forEach(c=>{if(c.mu&&c.mu[S.uid]&&new Date(c.mu[S.uid])<=Date.now())delete c.mu[S.uid]});app()}},1000);
+function unbanDlg(){
+  const why=h('textarea',{rows:3,maxlength:300,placeholder:'Why should the ban be lifted? (optional)',style:'font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)'});
+  const o=modal(h('h3',{},'Request an unban'),h('div',{class:'mut'},'The admin will see your request and can approve or reject it.'),why,h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{onclick:async()=>{const{error}=await sb.rpc('request_unban',{msg:why.value.trim()});o.remove();if(error)return toast('Could not send the request');S.ubReq={status:'open'};toast('Request sent');app()}},'Send request')));
+}
+function muteDlg(c,uid,done){
+  const k=K(uid),sel=h('select',{},...Array.from({length:24},(_,i)=>h('option',{value:String(i+1)},(i+1)+(i?' hours':' hour'))));
+  const o=modal(h('h3',{},'Mute '+nm(k)),h('div',{class:'mut'},'They can still read and see messages, but cannot send in this group until it ends. Other members see a notice.'),sel,h('div',{class:'acts'},muteLeft(c,uid)?h('button',{class:'s',onclick:async()=>{await sb.rpc('unmute_member',{conv:c.id,uid});o.remove();done()}},'Unmute'):null,h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{onclick:async()=>{const{error}=await sb.rpc('mute_member',{conv:c.id,uid,hours:+sel.value});o.remove();if(error)return toast('Could not mute them');done()}},'Mute')));
+}
+function seenBy(m,c){
+  const ids=c.uids.filter(u=>u!==S.uid),seen=ids.filter(u=>(m.readers||[]).includes(u)),not=ids.filter(u=>!seen.includes(u));
+  const row=u=>{const k=K(u);return h('div',{class:'row',style:'cursor:default'},av(nm(k),28,k),h('b',{},nm(k)))};
+  const o=modal(h('h3',{},'Seen by'),...(seen.length?seen.map(row):[h('div',{class:'mut'},'No one yet.')]),not.length?h('div',{class:'mut'},'Not seen yet'):null,...not.map(row),h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Close')));
+}
+function devCard(){
+  const t=h('div',{},'Checking…');
+  sb.rpc('my_devices').then(r=>{t.textContent=r.error||r.data==null?'Could not check.':'You are signed in on '+r.data+(r.data===1?' device.':' devices.')});
+  return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Signed-in devices'),t,h('div',{class:'mut'},'Use "Log out of all devices" below if you see more than you expect.'));
+}
+async function adminMsg(p){const{data,error}=await sb.rpc('admin_dm',{uid:p.id});if(error)return toast('Could not open the chat');await loadAll();S.cur=data;app()}
+async function adminContacts(p){
+  const{data,error}=await sb.rpc('admin_contacts',{uid:p.id});
+  if(error||!data)return toast('Could not load contacts');
+  const row=u=>h('div',{class:'row',style:'cursor:default'},avP(u,36),h('div',{class:'t2'},h('b',{},u.display_name||u.username),h('small',{},'@'+u.username+(u.admin_name?' · '+u.admin_name:''))),h('small',{class:'mut'},(u.is_active?'Active':'Off')+(isBannedP(u)?' · banned':'')));
+  const cs=data.contacts||[],gs=data.groups||[];
+  const o=modal(h('h3',{},(p.display_name||p.username)+'\u2019s contacts'),h('div',{class:'mut'},cs.length+' contact'+(cs.length===1?'':'s')),...cs.map(row),h('div',{class:'mut'},'Groups ('+gs.length+')'),...gs.map(g=>h('div',{class:'row',style:'cursor:default'},h('b',{},g.name||'Group'),h('small',{class:'mut'},g.members+' members'+(g.creator?' · creator':'')))),h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Close')));
+}
+function banDlg(p){
+  const amt=h('input',{type:'number',min:1,max:999,value:1,style:'width:90px'}),unit=h('select',{},h('option',{value:'1'},'hours'),h('option',{value:'24'},'days')),er=h('div',{class:'er'});
+  const go=async n=>{const{error}=await sb.rpc('admin_ban',{uid:p.id,hours:n});if(error)return er.textContent='Could not set the ban.';o.remove();admin('Banned for '+fmtDur(n))};
+  const quick=[[1,'1 hour'],[6,'6 hours'],[24,'1 day'],[72,'3 days'],[168,'7 days']].map(([n,l])=>h('button',{class:'s',onclick:()=>go(n)},l));
+  const o=modal(h('h3',{},'Ban '+(p.display_name||p.username)),h('div',{class:'mut'},'They can still read, receive and mark messages as seen, but cannot send anything.'),isBannedP(p)?h('div',{class:'er'},'Banned until '+new Date(p.banned_until).toLocaleString()):null,h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},...quick),h('div',{class:'f'},amt,unit,h('button',{onclick:()=>{const n=Math.round(+amt.value*+unit.value);if(!(n>=1&&n<=8760))return er.textContent='Choose between 1 hour and 365 days.';go(n)}},'Ban')),er,h('div',{class:'acts'},isBannedP(p)?h('button',{class:'d',onclick:async()=>{await sb.rpc('admin_unban',{uid:p.id});o.remove();admin('Ban removed')}},'Remove ban'):null,h('button',{class:'s',onclick:()=>o.remove()},'Close')));
+}
+function unbanCard(ub,ps){
+  if(!ub||!ub.length)return null;
+  return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Unban requests'),...ub.map(r=>{const p=(ps||[]).find(x=>x.id===r.user_id);return h('div',{style:'display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px'},h('div',{style:'display:flex;align-items:center;gap:8px'},p?avP(p,32):null,h('div',{},h('b',{},p?(p.display_name||p.username):'Unknown'),h('div',{class:'mut'},(p?'@'+p.username+' · ':'')+new Date(r.created_at).toLocaleString()+(p&&isBannedP(p)?' · banned until '+new Date(p.banned_until).toLocaleString():'')))),r.message?h('div',{},r.message):null,h('div',{class:'acts',style:'justify-content:flex-start'},h('button',{onclick:async()=>{await sb.rpc('answer_unban',{rid:r.id,approve:true});admin('Ban removed')}},'Approve'),h('button',{class:'s',onclick:async()=>{await sb.rpc('answer_unban',{rid:r.id,approve:false});admin('Request rejected. The ban stays.')}},'Reject')))}));
+}
 function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2200)}
 function modal(...k){const o=h('div',{class:'ov',onclick:e=>{if(e.target===o)o.remove()}},h('div',{},...k));document.body.append(o);return o}
 function ask(text,label,danger){return new Promise(r=>{const o=modal(h('h3',{},text),h('div',{class:'acts'},h('button',{class:'s',onclick:()=>{o.remove();r(false)}},'Cancel'),h('button',{class:danger?'d':'',onclick:()=>{o.remove();r(true)}},label)))})}
@@ -436,7 +495,7 @@ function side(){
   const ord=[...S.chats].sort((a,b)=>lastT(b)-lastT(a));const tot=S.chats.reduce((a,c)=>a+unreadN(c),0);document.title=(tot?'('+tot+') ':'')+'Yap';
   return h('div',{class:'side'},
     h('div',{class:'top'},h('h1',{},'Yap'),btn('＋','New chat',()=>newChat(0)),btn('👥','New group',()=>newChat(1)),S.users.me.admin&&btn(S.reqN?'🛡 '+S.reqN:'🛡','Admin panel',()=>admin()),btn('⚙','Settings',()=>settings()),S.cur&&h('button',{class:'i hidebtn',title:'Hide chat list','aria-label':'Hide chat list',onclick:()=>{S.nos=true;saveNos();app()}},'«')),
-    h('div',{class:'list'},reqBox(),...ord.map(c=>{
+    banBar(),h('div',{class:'list'},reqBox(),...ord.map(c=>{
       const l=c.msgs[c.msgs.length-1],n=unreadN(c);
       return h('div',{class:'row'+(S.cur===c.id?' on':''),onclick:()=>{S.cur=c.id;app()}},avWrap(c,44),
         h('div',{class:'t2'},h('b',{style:n?'font-weight:800':''},title(c)),h('small',{style:n?'color:var(--ink);font-weight:600':''},l?(l.from==='me'?'You: ':'')+(l.text||(l.poll?'Poll: '+l.poll.q:'Photo')):'No messages yet')),
@@ -462,12 +521,12 @@ function chatPane(c){
   const restore=()=>{const k=c.sc;const bot=!k||k.bottom;box.scrollTop=bot?box.scrollHeight:k.top;box.dataset.stick=bot?'1':'0'};
   setTimeout(restore,0);setTimeout(()=>{if(box.dataset.u!=='1')restore()},300);
   const send=img=>{
-    const v=txt.value.trim();if(!v&&!img)return;if(!c.group&&S.users[other(c)]&&S.blocked.has(S.users[other(c)].id))return toast('You blocked this person. Unblock them from their profile to chat.');
+    const why=sendBlock(c);if(why)return toast(why);const v=txt.value.trim();if(!v&&!img)return;if(!c.group&&S.users[other(c)]&&S.blocked.has(S.users[other(c)].id))return toast('You blocked this person. Unblock them from their profile to chat.');
     const m={id:S.n++,from:'me',text:v||null,img:img||null,t:new Date(),read:0,reply:reply?reply.id:null,ttl:+ttl.value};
     txt.value='';c.draft='';typing(c,true);txt.style.height='auto';reply=null;setR();c.sc=null;first=true;beep(660);fx(v);const wasOnce=!!(img&&once);if(wasOnce){once=false;onceBtn.style.background=''}sendMsg(c,v,img,m.reply,m.ttl,wasOnce);
     
   };
-  txt.value=c.draft||'';txt.rows=Math.min(5,(txt.value.match(/\n/g)||[]).length+1);const coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+  txt.value=c.draft||'';{const why=sendBlock(c);if(why){txt.disabled=true;txt.placeholder=why}}txt.rows=Math.min(5,(txt.value.match(/\n/g)||[]).length+1);const coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
   const grow=()=>{txt.style.height='auto';txt.style.height=Math.min(txt.scrollHeight,120)+'px'};
   txt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!coarse){e.preventDefault();send()}};
   txt.oninput=()=>{if(txt.value)typing(c);else typing(c,true);grow();c.draft=txt.value;mentionPop(c,txt,mp)};
@@ -479,21 +538,22 @@ function chatPane(c){
     h('div',{class:'top'},h('button',{class:'i back',onclick:()=>{S.cur=null;app()}},'‹'),h('button',{class:'i sidebtn',title:'Show or hide chat list','aria-label':'Show or hide chat list',onclick:()=>{S.nos=!S.nos;saveNos();app()}},'☰'),avWrap(c,38),
       h('div',{class:'t2',style:'cursor:pointer',onclick:()=>{if(c.group)groupInfo(c);else profileView(other(c))}},h('b',{id:'ct'},title(c)),h('small',{id:'cs'},subTitle(c))),
       c.group&&h('button',{class:'s',onclick:()=>groupInfo(c)},'Group info')),
-    box,rb,epBox,mp,h('div',{class:'hb'},...S.hot.map(e=>h('button',{onclick:()=>{txt.value+=e;txt.focus()}},e))),
+    banBar(),muteBar(c),box,rb,epBox,mp,h('div',{class:'hb'},...S.hot.map(e=>h('button',{onclick:()=>{txt.value+=e;txt.focus()}},e))),
     h('div',{class:'bar',id:'bar'},h('button',{class:'i plus',title:'More','aria-label':'More',onpointerdown:e=>{e.preventDefault()},onclick:()=>{document.getElementById('bar').classList.toggle('open')}},'＋'),h('div',{class:'tools'},btn('📷','Send an image',()=>file.click()),onceBtn,btn('😭','Emoji',toggleEp),c.group&&btn('📊','New poll',()=>newPoll(c)),ttl),file,txt,h('button',{onpointerdown:e=>{e.preventDefault()},onclick:()=>{send();txt.focus()}},'Send')));
 }
 function bubble(m,c,onReply,draw){
+  if(m.kind==='system')return h('div',{class:'sys'},m.text);
   const mine=m.from==='me',rep=m.reply&&c.msgs.find(x=>x.id===m.reply);
   let tmr;
   const open=()=>{
     const o=modal(h('h3',{},'Message'),h('div',{class:'acts',style:'justify-content:center'},...S.hot.map(e=>h('button',{class:'i',style:'font-size:24px',onclick:()=>{o.remove();react(m,e,c,draw)}},e)),h('button',{class:'i',title:'More emojis',onclick:()=>{o.remove();const p=modal(h('h3',{},'React'),emojiPanel(e=>{p.remove();react(m,e,c,draw)}))}},'＋')),h('div',{class:'acts col'},
       h('button',{onclick:()=>{o.remove();onReply(m)}},'Reply'),
       !m.ttl&&h('button',{class:'s',onclick:()=>{o.remove();if(m.kept&&m.kept!=='me')return toast('Only '+nm(m.kept)+' can undo this');sb.rpc('keep_message',{msg:m.id,keep:!m.kept}).then(()=>refreshAll())}},m.kept?'Un-keep':'Keep for 7 days'),
-      mine&&h('button',{class:'d',onclick:async()=>{o.remove();if(await ask('Delete this message for everyone?','Delete',1)){deleteMsg(m)}}},'Delete for everyone'),
+      mine&&c.group&&h('button',{class:'s',onclick:()=>{o.remove();seenBy(m,c)}},'Seen by '+(m.readers||[]).length),mine&&h('button',{class:'d',onclick:async()=>{o.remove();if(await ask('Delete this message for everyone?','Delete',1)){deleteMsg(m)}}},'Delete for everyone'),
       h('button',{class:'s',onclick:()=>o.remove()},'Cancel')));
   };
   const el=h('div',{class:'m'+(mine?' me':'')+(m.nw?' nw':''),ondblclick:()=>react(m,S.hot[0]),oncontextmenu:e=>{e.preventDefault();open()}},
-    c.group&&!mine&&h('div',{class:'s'},nm(m.from)),
+    c.group&&!mine&&h('div',{class:'s',style:'display:flex;align-items:center;gap:6px'},av(nm(m.from),20,m.from),nm(m.from)),
     rep&&h('div',{class:'q'},nm(rep.from)+': '+(rep.text||(rep.poll?'Poll: '+rep.poll.q:'Photo')).slice(0,60)),
     m.once&&onceView(m,mine),m.img&&h('img',{src:m.img,alt:'',onclick:()=>viewImg(m.img)}),
     m.poll&&pollView(m,c,draw),m.text&&h('div',{class:'tx'+(isBig(m.text)?' big':'')},...mentionize(linkify(m.text),c)),m.rx&&Object.keys(m.rx).length&&h('div',{class:'rx'},...Object.entries(Object.values(m.rx).reduce((a,e)=>(a[e]=(a[e]||0)+1,a),{})).map(([e,n])=>h('span',{onclick:()=>react(m,e,c,draw)},e+(n>1?' '+n:'')))),
@@ -571,7 +631,7 @@ function settings(ok){
       h('h2',{},'Username'),
       h('div',{class:'f'},un,h('button',{onclick:async()=>{const v=un.value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(v))return m2.textContent='Use 3 to 20 letters, numbers or underscores.';const{error}=await sb.from('profiles').update({username:v}).eq('id',S.uid);if(error)return m2.textContent='That username is already taken. Try another.';u.username=v;settings('Username changed to @'+v)}},'Save')),m2,
       h('div',{class:'mut'},'3 to 20 letters, numbers or underscores. You use it to sign in, and others use it to find you.')),
-    privacyCard(),soundCard(),statusCard(),themeCard(),hotbarCard(),S.users.me.admin&&passCard(),h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Account'),h('button',{class:'s',onclick:e=>{S.sound=!S.sound;e.currentTarget.textContent='Sounds: '+(S.sound?'on':'off');if(S.sound)beep(660)}},'Sounds: '+(S.sound?'on':'off')),
+    privacyCard(),devCard(),soundCard(),statusCard(),themeCard(),hotbarCard(),S.users.me.admin&&passCard(),h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Account'),h('button',{class:'s',onclick:e=>{S.sound=!S.sound;e.currentTarget.textContent='Sounds: '+(S.sound?'on':'off');if(S.sound)beep(660)}},'Sounds: '+(S.sound?'on':'off')),
       h('button',{class:'s',onclick:async()=>{await sb.auth.signOut();location.reload()}},'Log out'),
       h('button',{class:'d',onclick:async()=>{if(await ask('Log out of every device?','Log out everywhere',1)){await sb.auth.signOut({scope:'global'});location.reload()}}},'Log out of all devices')),
     u.admin&&h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Admin'),h('button',{class:'s',onclick:()=>admin()},'Open admin panel')),
@@ -582,18 +642,18 @@ function settings(ok){
 async function admin(msg){
   root.className='p';
   root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},h('div',{style:'display:flex;align-items:center;gap:8px'},btn('‹','Back',app),h('h1',{style:'margin:0;font-size:22px'},'Admin')),h('div',{class:'mut'},'Loading…'))));
-  const[{data:ps},{data:ns},{data:us},{data:rqs},{data:rps}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('admin_notes').select('*'),sb.rpc('admin_usage'),sb.from('reset_requests').select('*').eq('status','open'),sb.from('reports').select('*').eq('status','open').order('created_at',{ascending:false})]);
-  const N=Object.fromEntries((ns||[]).map(x=>[x.user_id,x.notes]));
+  const[{data:ps},{data:ns},{data:us},{data:rqs},{data:rps},{data:ubs},{data:dvs}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('admin_notes').select('*'),sb.rpc('admin_usage'),sb.from('reset_requests').select('*').eq('status','open'),sb.from('reports').select('*').eq('status','open').order('created_at',{ascending:false}),sb.from('unban_requests').select('*').eq('status','open').order('created_at'),sb.rpc('admin_devices')]);
+  const N=Object.fromEntries((ns||[]).map(x=>[x.user_id,x.notes])),DV=Object.fromEntries((dvs||[]).map(r=>[r.user_id,r.n]));
   const rn=h('input',{type:'text',placeholder:'Real name'}),ru=h('input',{type:'text',placeholder:'Username (blank = automatic)',autocapitalize:'none'}),rt=h('input',{type:'text',placeholder:'Notes (only you see these)'}),er=h('div',{class:'er'});
   const rows=(ps||[]).filter(p=>!p.is_admin).map(p=>h('div',{class:'card'},
-    h('div',{style:'display:flex;align-items:center;gap:12px'},av(p.display_name||p.username,40),h('div',{class:'t2'},h('b',{},(p.admin_name||p.username)+(p.is_active?'':' (off)')+(p.password_set?'':' · no password yet')),h('small',{},'@'+p.username+(N[p.id]?' · '+N[p.id]:'')))),
+    h('div',{style:'display:flex;align-items:center;gap:12px'},avP(p,40),h('div',{class:'t2'},h('b',{},(p.display_name||p.username)+(p.admin_name&&p.admin_name!==p.display_name?' ('+p.admin_name+')':'')+(p.is_active?'':' (off)')+(p.password_set?'':' · no password yet')+(isBannedP(p)?' · ⛔ banned':'')),h('small',{},'@'+p.username+(DV[p.id]?' · '+DV[p.id]+' device'+(DV[p.id]===1?'':'s'):'')+(N[p.id]?' · '+N[p.id]:'')))),
     h('div',{class:'acts',style:'justify-content:flex-start'},
-      h('button',{class:'s',onclick:()=>{const a=h('input',{type:'text',value:p.username}),b=h('input',{type:'text',value:p.admin_name||''}),c=h('input',{type:'text',value:N[p.id]||''}),e=h('div',{class:'er'});const o=modal(h('h3',{},'Edit user'),a,b,c,e,h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{onclick:async()=>{const r=await adm({action:'update',user_id:p.id,username:a.value.trim(),admin_name:b.value.trim(),notes:c.value.trim()});if(!r.ok)return e.textContent=r.d.error||'Failed';o.remove();admin('Saved')}},'Save')))}},'Edit'),
+      h('button',{class:'s',onclick:()=>adminContacts(p)},'Contacts'),h('button',{class:'s',onclick:()=>adminMsg(p)},'Message'),h('button',{class:'s',onclick:()=>banDlg(p)},isBannedP(p)?'Ban options':'Ban'),h('button',{class:'s',onclick:()=>{const a=h('input',{type:'text',value:p.username}),b=h('input',{type:'text',value:p.admin_name||''}),c=h('input',{type:'text',value:N[p.id]||''}),e=h('div',{class:'er'});const o=modal(h('h3',{},'Edit user'),a,b,c,e,h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{onclick:async()=>{const r=await adm({action:'update',user_id:p.id,username:a.value.trim(),admin_name:b.value.trim(),notes:c.value.trim()});if(!r.ok)return e.textContent=r.d.error||'Failed';o.remove();admin('Saved')}},'Save')))}},'Edit'),
       h('button',{class:'s',onclick:async()=>{if(await ask('Reset password for '+p.username+'?','Reset')){const r=await adm({action:'reset_password',user_id:p.id});admin(r.ok?'Reset done. They pick a new password next time they sign in.':r.d.error)}}},'Reset password'),
       h('button',{class:'s',onclick:async()=>{await adm({action:p.is_active?'deactivate':'reactivate',user_id:p.id});admin(p.is_active?'Deactivated':'Reactivated')}},p.is_active?'Deactivate':'Reactivate'),
       h('button',{class:'s',onclick:async()=>{if(await ask('Delete '+p.username+' and all their messages forever?','Delete',1)){await adm({action:'delete',user_id:p.id});admin('Deleted')}}},'Delete'))));
   root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},h('div',{style:'display:flex;align-items:center;gap:8px'},btn('‹','Back',app),h('h1',{style:'margin:0;font-size:22px'},'Admin')),
-    reqCard(rqs,ps),reportsCard(rps,ps),usageCard(us),h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Create a user'),rn,ru,rt,h('button',{onclick:async()=>{if(!rn.value.trim())return er.textContent='Enter their real name.';const r=await adm({action:'create',admin_name:rn.value.trim(),username:ru.value.trim(),notes:rt.value.trim()});if(!r.ok)return er.textContent=r.d.error||'Failed';admin('Created. Give them the username: '+r.d.user.username)}},'Create user'),er),
+    reqCard(rqs,ps),unbanCard(ubs,ps),reportsCard(rps,ps),usageCard(us),h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Create a user'),rn,ru,rt,h('button',{onclick:async()=>{if(!rn.value.trim())return er.textContent='Enter their real name.';const r=await adm({action:'create',admin_name:rn.value.trim(),username:ru.value.trim(),notes:rt.value.trim()});if(!r.ok)return er.textContent=r.d.error||'Failed';admin('Created. Give them the username: '+r.d.user.username)}},'Create user'),er),
     msg&&h('div',{class:'ok'},msg),...rows)));
 }
 applyTheme();boot();
