@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Yap</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yap"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2f78e8"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--ink:#16202e;--mut:#68768a;--acc:#2f78e8;--acc2:#1f5fc8;--mine:#d9e8fd;--line:#e0e7f1;--on:#fff;--sh:0 1px 3px #1f2e4a14;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1319;--card:#1a2029;--ink:#e6edf6;--mut:#8996a8;--acc:#60a5fa;--acc2:#8dbdfc;--mine:#1e3a66;--line:#262e3a;--on:#0f1319;--sh:none;color-scheme:dark}}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
+*{box-sizing:border-box}html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden}
 body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-#app{height:100vh;height:var(--vh,100dvh);width:100%;min-width:0;display:grid;grid-template-columns:clamp(280px,34vw,420px) minmax(0,1fr);background:var(--card);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{height:100vh;position:fixed;left:0;top:var(--vt,0px);height:var(--vh,100dvh);width:100%;min-width:0;display:grid;grid-template-columns:clamp(300px,34vw,420px) minmax(0,1fr);background:var(--card);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #app.p{display:block;max-width:none}
 .side{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0;min-width:0}
 .main{display:flex;flex-direction:column;background:var(--bg);min-height:0;min-width:0}
@@ -78,15 +78,17 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;overflow-x:hidden}
 .row>*,.card>*,.ov>div>*,.f>*,.acts>*{min-width:0}
 .row>b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov h3,.card h2,.pg h1,.card b,.t2 b{overflow-wrap:anywhere}
-.ov{bottom:auto;height:var(--vh,100dvh)}
+.ov{top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh)}
 @media(max-width:640px),(max-device-width:640px){.ov{place-items:end center;padding:8px}.ov>div{max-height:94%;border-radius:16px;padding:16px}}
+.kb .hb{display:none}.kb #app{padding-bottom:0}.side .top{gap:4px;padding:10px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const VERSION='1.12.0';
+const VERSION='1.12.1';
 const CHANGELOG=[
+{v:'1.12.1',notes:['Fixed: the whole screen jumping upwards when the keyboard opens on phones and iPads (typing bar, search boxes)','The emoji hotbar tucks away while the keyboard is open so the chat keeps its room','Chat list header no longer wraps its buttons onto a second row on narrow tablets']},
 {v:'1.12.0',notes:['Explore lists: the admin chooses exactly who each person can see in Explore (one way: A seeing B does not mean B sees A)','Admin: Explore list button per user (available while that person\u2019s Explore is on), plus a search box that filters users as you type','Searching in Explore and New chat now happens as you type, no Find button','People in your Explore list can be found by part of their name; everyone else needs the exact username','Changelog no longer shows dates']},
 {v:'1.11.0',notes:['Fixed: top bar buttons (Explore, group, admin, settings) could be pushed off screen on phones and tablets','Fixed: long names and text now truncate with ... instead of being cut off','Fixed: Sign out now always signs you out, and never signs you back in','Log out of all devices: loading screen, clear success or failure, no double taps','Signed-in devices count only counts live sessions, with a Refresh button','Chat no longer jumps down while you read older messages when someone types or sends','Phone layout: pop-ups fit the screen and stay above the keyboard','Explore: browse people, with a switch to hide yourself (Settings)','Admin: per-user permissions for Explore and creating groups','Find people by name as well as exact username']},
 {v:'1.10.0',notes:['New accounts get a funny quick tutorial before creating their password','Then a short setup: name, profile picture, status, look and emoji hotbar (all skippable, all changeable later in Settings)']},
@@ -543,7 +545,12 @@ function unbanCard(ub,ps){
 const PK='sb_publishable_0QHh-5IBoVPO7CmTZ7_u7A_sBn3YjCW';
 const canExplore=()=>{const u=S.users.me;return !!u&&(u.admin||u.pe!==false)};
 const canGroup=()=>{const u=S.users.me;return !!u&&(u.admin||u.pg!==false)};
-if(window.visualViewport){const f=()=>{document.documentElement.style.setProperty('--vh',visualViewport.height+'px')};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);f()}
+if(window.visualViewport){
+  const f=()=>{const v=visualViewport,r=document.documentElement;r.style.setProperty('--vh',v.height+'px');r.style.setProperty('--vt',v.offsetTop+'px');r.classList.toggle('kb',v.height<innerHeight*0.78)};
+  visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);
+  addEventListener('focusout',()=>setTimeout(()=>{scrollTo(0,0);f()},60));
+  f();
+}
 async function clearLocalSession(){
   try{await sb.auth.stopAutoRefresh()}catch(e){}
   try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)||k.indexOf('supabase.auth')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
