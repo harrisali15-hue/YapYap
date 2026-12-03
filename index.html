@@ -59,6 +59,8 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--ring
 .sw{display:flex;align-items:center;gap:8px}.sw input{width:18px;height:18px;padding:0}
 .hb{display:flex;justify-content:center;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line)}.hb button{background:none;padding:4px 10px;font-size:22px;border-radius:12px;line-height:1.2}.hb button:hover{background:var(--bg)}
 img.av{object-fit:cover}
+button.busy{opacity:.65;cursor:progress}button.busy::after{content:'';display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
+.m.flash{animation:fl 1.6s ease}@keyframes fl{0%,60%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:none}}
 .sys{align-self:center;color:var(--mut);font-size:12px;background:var(--card);border-radius:999px;padding:3px 12px;margin:4px 0;text-align:center}
 .ban{background:var(--mine);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
 .aw{position:relative;flex:none}.od{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2fbf71;border:2px solid var(--card)}
@@ -86,8 +88,9 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;overflow-x:hidden}
 <body>
 <div id="app"></div>
 <script>
-const VERSION='1.12.1';
+const VERSION='1.13.0';
 const CHANGELOG=[
+{v:'1.13.0',notes:['Admin panel now opens with a 4-digit PIN (it locks itself after 15 minutes, and 5 wrong tries lock it for 10 minutes)','Admin panel tidied into tabs: Users, Requests, Add user, Storage and Security; tap a user for all their actions in one place','Buttons that talk to the database or need confirming now show a spinner and cannot be pressed twice, including Sign in','Tap the quoted message in a reply to jump back to the original, with a highlight']},
 {v:'1.12.1',notes:['Fixed: the whole screen jumping upwards when the keyboard opens on phones and iPads (typing bar, search boxes)','The emoji hotbar tucks away while the keyboard is open so the chat keeps its room','Chat list header no longer wraps its buttons onto a second row on narrow tablets']},
 {v:'1.12.0',notes:['Explore lists: the admin chooses exactly who each person can see in Explore (one way: A seeing B does not mean B sees A)','Admin: Explore list button per user (available while that person\u2019s Explore is on), plus a search box that filters users as you type','Searching in Explore and New chat now happens as you type, no Find button','People in your Explore list can be found by part of their name; everyone else needs the exact username','Changelog no longer shows dates']},
 {v:'1.11.0',notes:['Fixed: top bar buttons (Explore, group, admin, settings) could be pushed off screen on phones and tablets','Fixed: long names and text now truncate with ... instead of being cut off','Fixed: Sign out now always signs you out, and never signs you back in','Log out of all devices: loading screen, clear success or failure, no double taps','Signed-in devices count only counts live sessions, with a Refresh button','Chat no longer jumps down while you read older messages when someone types or sends','Phone layout: pop-ups fit the screen and stay above the keyboard','Explore: browse people, with a switch to hide yourself (Settings)','Admin: per-user permissions for Explore and creating groups','Find people by name as well as exact username']},
@@ -111,7 +114,17 @@ const CHANGELOG=[
 {v:'1.0.0',notes:['First Yap release']}];
 
 const root=document.getElementById('app');
-function h(t,p={},...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a.startsWith('on'))e[a]=v;else if(v!=null&&v!==false)e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false&&c!==0)e.append(c.nodeType?c:document.createTextNode(c));return e}
+function busy(el,fn){return function(ev){
+  const r=fn.call(this,ev);
+  if(r&&typeof r.then==='function'&&!el.disabled){
+    const bl=el.getAttribute&&el.getAttribute('data-busy'),old=el.textContent;
+    el.disabled=true;el.classList.add('busy');if(bl)el.textContent=bl;
+    const done=()=>{el.disabled=false;el.classList.remove('busy');if(bl)el.textContent=old};
+    r.then(done,done);
+  }
+  return r;
+}}
+function h(t,p={},...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='onclick'&&t==='button')e.onclick=busy(e,v);else if(a.startsWith('on'))e[a]=v;else if(v!=null&&v!==false)e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false&&c!==0)e.append(c.nodeType?c:document.createTextNode(c));return e}
 const S={cur:null,uid:null,sound:true,hot:['👍','❤️','😂','😮','😢'],users:{},chats:[],blocked:new Set(),reqs:[]};
 const SBU='https://wbbxlwvxvsynpxmiobfg.supabase.co';
 const sb=supabase.createClient(SBU,'sb_publishable_0QHh-5IBoVPO7CmTZ7_u7A_sBn3YjCW');
@@ -123,7 +136,7 @@ async function fn(name,body,auth){
   try{const r=await fetch(SBU+'/functions/v1/'+name,{method:'POST',headers:hd,body:JSON.stringify(body)});return{ok:r.ok,d:await r.json().catch(()=>({}))}}
   catch(e){return{ok:false,d:{error:'No connection'}}}
 }
-const adm=b=>fn('admin-users',b,true);
+const adm=b=>fn('admin-users',b,true).then(r=>{if(!r.ok&&r.d&&r.d.error==='Not allowed')adminGate();return r});
 function setU(p){S.users[K(p.id)]={id:p.id,username:p.username,display:p.display_name,real:p.admin_name,admin:p.is_admin,on:p.is_active,pic:p.avatar_path?pubUrl(p.avatar_path):null,ap:p.avatar_path,status:p.status||'',priv:!!p.is_private,ban:p.banned_until,pe:p.perm_explore,pg:p.perm_groups,pa:p.perm_appear,ev:p.explore_visible}}
 async function loadAll(){
   const{data:cm}=await sb.from('conversation_members').select('conversation_id,user_id,muted_until,conversations(id,is_group,name,image_path,created_by,created_at)');
@@ -134,7 +147,7 @@ async function loadAll(){
   S.chats=Object.values(by).filter(x=>x.c).map(x=>Object.assign(old[x.c.id]||{msgs:[]},{id:x.c.id,group:x.c.is_group,name:x.c.name,img:x.c.image_path?pubUrl(x.c.image_path):null,imgp:x.c.image_path,creator:x.c.created_by,created:new Date(x.c.created_at),uids:x.uids,mu:x.mu||{},members:x.uids.map(K)}));
   await Promise.all(S.chats.map(loadMsgs));
   const rqr=await sb.rpc('my_requests');S.reqs=rqr.data||[];const bl=await sb.from('blocks').select('blocked_id');S.blocked=new Set((bl.data||[]).map(r=>r.blocked_id));S.ubReq=null;if(isBanned('me')){const q=await sb.from('unban_requests').select('status,created_at').eq('user_id',S.uid).order('created_at',{ascending:false}).limit(1);S.ubReq=(q.data||[])[0]||null}
-  if(S.users.me&&S.users.me.admin){const r=await sb.from('reset_requests').select('id',{count:'exact',head:true}).eq('status','open');const r2=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');const r3=await sb.from('unban_requests').select('id',{count:'exact',head:true}).eq('status','open');S.reqN=(r.count||0)+(r2.count||0)+(r3.count||0)}
+  if(S.users.me&&S.users.me.admin){const b=await sb.rpc('admin_badge');S.reqN=b.data||0}
 }
 async function loadMsgs(c){
   const{data:ms}=await sb.from('messages').select('*').eq('conversation_id',c.id).order('created_at');
@@ -192,8 +205,8 @@ function loginView(msg){
   const u=h('input',{type:'text',placeholder:'Username',autocapitalize:'none',autocomplete:'username'}),e=h('div',{class:'er'},msg||'');
   const go=async()=>{const n=u.value.trim();if(!n)return;e.textContent='';const{d}=await fn('auth-check',{username:n});
     if(d.status==='not_found')e.textContent='Username not found';else if(d.status==='inactive')e.textContent='This account is switched off';else if(d.status)(d.status==='needs_password'&&!tutSeen(n))?tutorial(n):passView(n,d.status==='needs_password');else e.textContent=d.error||'Something went wrong'};
-  u.onkeydown=ev=>{if(ev.key==='Enter')go()};
-  gate(logo(),u,h('button',{onclick:go},'Next'),e,h('div',{class:'mut'},'v'+VERSION));u.focus();
+  u.onkeydown=ev=>{if(ev.key==='Enter')clickGo()};
+  gate(logo(),u,h('button',{class:'go','data-busy':'Checking…',onclick:go},'Next'),e,h('div',{class:'mut'},'v'+VERSION));u.focus();
 }
 function passView(name,isNew){
   const p1=h('input',{type:'password',placeholder:isNew?'Create a password':'Password',autocomplete:isNew?'new-password':'current-password'}),
@@ -201,8 +214,8 @@ function passView(name,isNew){
   const go=async()=>{e.textContent='';if(isNew&&p1.value!==p2.value)return e.textContent='Passwords do not match';
     const{d}=await fn(isNew?'auth-set-password':'auth-login',{username:name,password:p1.value});
     if(d.session){await sb.auth.setSession(d.session);boot()}else{e.textContent=d.error||'Something went wrong';if(!isNew)rq.style.display=''}};
-  p1.onkeydown=ev=>{if(ev.key==='Enter'&&!p2)go()};
-  gate(logo(),h('div',{},isNew?'Welcome, '+name:'Hi, '+name),isNew&&h('div',{class:'mut'},'First time here. Pick a password (6 or more characters).'),p1,p2,h('button',{onclick:go},isNew?'Save and sign in':'Sign in'),e,rq,h('button',{class:'s',onclick:()=>loginView()},'Back'));p1.focus();
+  p1.onkeydown=ev=>{if(ev.key==='Enter'&&!p2)clickGo()};
+  gate(logo(),h('div',{},isNew?'Welcome, '+name:'Hi, '+name),isNew&&h('div',{class:'mut'},'First time here. Pick a password (6 or more characters).'),p1,p2,h('button',{class:'go','data-busy':isNew?'Setting up…':'Signing in…',onclick:go},isNew?'Save and sign in':'Sign in'),e,rq,h('button',{class:'s',onclick:()=>loginView()},'Back'));p1.focus();
 }
 const TUT=[
 ['🚨','CONGRATULATIONS! YOU\u2019VE JOINED YAP.','Your screen time is about to become a legal concern. Before you start yapping uncontrollably, here\u2019s a 30-second survival guide:'],
@@ -627,7 +640,7 @@ function ask(text,label,danger){return new Promise(r=>{const o=modal(h('h3',{},t
 function side(){
   const ord=[...S.chats].sort((a,b)=>lastT(b)-lastT(a));const tot=S.chats.reduce((a,c)=>a+unreadN(c),0);document.title=(tot?'('+tot+') ':'')+'Yap';
   return h('div',{class:'side'},
-    h('div',{class:'top'},h('h1',{},'Yap'),btn('＋','New chat',()=>newChat(0)),canExplore()?btn('🔍','Explore',exploreView):null,canGroup()?btn('👥','New group',()=>newChat(1)):null,S.users.me.admin&&btn(S.reqN?'🛡 '+S.reqN:'🛡','Admin panel',()=>admin()),btn('⚙','Settings',()=>settings()),S.cur&&h('button',{class:'i hidebtn',title:'Hide chat list','aria-label':'Hide chat list',onclick:()=>{S.nos=true;saveNos();app()}},'«')),
+    h('div',{class:'top'},h('h1',{},'Yap'),btn('＋','New chat',()=>newChat(0)),canExplore()?btn('🔍','Explore',exploreView):null,canGroup()?btn('👥','New group',()=>newChat(1)):null,S.users.me.admin&&btn(S.reqN?'🛡 '+S.reqN:'🛡','Admin panel',adminGate),btn('⚙','Settings',()=>settings()),S.cur&&h('button',{class:'i hidebtn',title:'Hide chat list','aria-label':'Hide chat list',onclick:()=>{S.nos=true;saveNos();app()}},'«')),
     banBar(),h('div',{class:'list'},reqBox(),...ord.map(c=>{
       const l=c.msgs[c.msgs.length-1],n=unreadN(c);
       return h('div',{class:'row'+(S.cur===c.id?' on':''),onclick:()=>{S.cur=c.id;app()}},avWrap(c,44),
@@ -636,7 +649,7 @@ function side(){
     })));
 }
 function app(){
-  applyTheme();let c=S.chats.find(x=>x.id===S.cur);if(!c)S.cur=null;root.className=(S.cur?'c':'')+(S.nos&&S.cur?' nos':'');
+  if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}applyTheme();let c=S.chats.find(x=>x.id===S.cur);if(!c)S.cur=null;root.className=(S.cur?'c':'')+(S.nos&&S.cur?' nos':'');
   root.replaceChildren(side(),c?chatPane(c):h('div',{class:'main'},h('div',{class:'empty'},h('div',{class:'big'},'Yap'),h('div',{},'Pick a chat on the left, or start a new one.'),h('button',{onclick:()=>newChat(0)},'New chat'))));
 }
 
@@ -685,9 +698,9 @@ function bubble(m,c,onReply,draw){
       mine&&c.group&&h('button',{class:'s',onclick:()=>{o.remove();seenBy(m,c)}},'Seen by '+(m.readers||[]).length),mine&&h('button',{class:'d',onclick:async()=>{o.remove();if(await ask('Delete this message for everyone?','Delete',1)){deleteMsg(m)}}},'Delete for everyone'),
       h('button',{class:'s',onclick:()=>o.remove()},'Cancel')));
   };
-  const el=h('div',{class:'m'+(mine?' me':'')+(m.nw?' nw':''),ondblclick:()=>react(m,S.hot[0]),oncontextmenu:e=>{e.preventDefault();open()}},
+  const el=h('div',{class:'m'+(mine?' me':'')+(m.nw?' nw':''),'data-mid':m.id,ondblclick:()=>react(m,S.hot[0]),oncontextmenu:e=>{e.preventDefault();open()}},
     c.group&&!mine&&h('div',{class:'s',style:'display:flex;align-items:center;gap:6px'},av(nm(m.from),20,m.from),nm(m.from)),
-    rep&&h('div',{class:'q'},nm(rep.from)+': '+(rep.text||(rep.poll?'Poll: '+rep.poll.q:'Photo')).slice(0,60)),
+    rep&&h('div',{class:'q',style:'cursor:pointer',onclick:e=>{e.stopPropagation();jumpTo(rep.id)}},nm(rep.from)+': '+(rep.text||(rep.poll?'Poll: '+rep.poll.q:'Photo')).slice(0,60)),
     m.once&&onceView(m,mine),m.img&&h('img',{src:m.img,alt:'',onclick:()=>viewImg(m.img)}),
     m.poll&&pollView(m,c,draw),m.text&&h('div',{class:'tx'+(isBig(m.text)?' big':'')},...mentionize(linkify(m.text),c)),m.rx&&Object.keys(m.rx).length&&h('div',{class:'rx'},...Object.entries(Object.values(m.rx).reduce((a,e)=>(a[e]=(a[e]||0)+1,a),{})).map(([e,n])=>h('span',{onclick:()=>react(m,e,c,draw)},e+(n>1?' '+n:'')))),
     h('div',{class:'t'},[m.kept&&'Kept by '+nm(m.kept)+' · ',m.ttl&&'Timer · ',tm(m.t),].filter(Boolean).join(''),mine&&h('span',{style:m.read?'font-weight:700':'opacity:.6'},m.read?' ✓✓ Seen':' ✓'),h('span',{onclick:open,title:'More'},' ⋯')));
@@ -767,28 +780,104 @@ function settings(ok){
     privacyCard(),exploreCard(),devCard(),soundCard(),statusCard(),themeCard(),hotbarCard(),S.users.me.admin&&passCard(),h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Account'),h('button',{class:'s',onclick:e=>{S.sound=!S.sound;e.currentTarget.textContent='Sounds: '+(S.sound?'on':'off');if(S.sound)beep(660)}},'Sounds: '+(S.sound?'on':'off')),
       h('button',{class:'s',onclick:()=>signOutNow()},'Log out'),
       h('button',{class:'d',onclick:async()=>{if(await ask('Log out of every device?','Log out everywhere',1))signOutAll()}},'Log out of all devices')),
-    u.admin&&h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Admin'),h('button',{class:'s',onclick:()=>admin()},'Open admin panel')),
+    u.admin&&h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Admin'),h('button',{class:'s',onclick:adminGate},'Open admin panel')),
     h('div',{class:'foot'},h('button',{class:'vbtn',onclick:e=>{const p=document.getElementById('cl'),open=p.style.display==='none';p.style.display=open?'flex':'none';e.currentTarget.textContent='Yap v'+VERSION+(open?' ▴':' ▾');if(open)p.scrollIntoView({behavior:'smooth',block:'end'})}},'Yap v'+VERSION+' ▾'),
       h('div',{id:'cl',class:'card',style:'display:none;width:100%'},...CHANGELOG.map(c=>h('div',{},h('b',{},'v'+c.v),h('ul',{style:'margin:4px 0 0;padding-left:18px'},...c.notes.map(n=>h('li',{},n))))))))));
 }
 
-async function admin(msg){
-  root.className='p';
-  root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},h('div',{style:'display:flex;align-items:center;gap:8px'},btn('‹','Back',app),h('h1',{style:'margin:0;font-size:22px'},'Admin')),h('div',{class:'mut'},'Loading…'))));
+async function admin(msg,tab){
+  if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}
+  root.className='p';if(tab)S.atab=tab;S.atab=S.atab||'users';
+  const head=()=>h('div',{style:'display:flex;align-items:center;gap:8px'},btn('‹','Back',app),h('h1',{style:'margin:0;font-size:22px;flex:1'},'Admin'),btn('🔒','Lock the admin panel',async()=>{await sb.rpc('admin_pin_lock');app()}));
+  root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},head(),h('div',{class:'mut'},'Loading…'))));
+  const st=await sb.rpc('admin_pin_status');
+  if(!st.data||!st.data.set||!st.data.unlocked)return adminGate();
+  sb.rpc('admin_pin_touch').then(()=>{});
   const[{data:ps},{data:ns},{data:us},{data:rqs},{data:rps},{data:ubs},{data:dvs}]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('admin_notes').select('*'),sb.rpc('admin_usage'),sb.from('reset_requests').select('*').eq('status','open'),sb.from('reports').select('*').eq('status','open').order('created_at',{ascending:false}),sb.from('unban_requests').select('*').eq('status','open').order('created_at'),sb.rpc('admin_devices')]);
-  const N=Object.fromEntries((ns||[]).map(x=>[x.user_id,x.notes])),DV=Object.fromEntries((dvs||[]).map(r=>[r.user_id,r.n]));S.adminUsers=ps||[];
-  const rn=h('input',{type:'text',placeholder:'Real name'}),ru=h('input',{type:'text',placeholder:'Username (blank = automatic)',autocapitalize:'none'}),rt=h('input',{type:'text',placeholder:'Notes (only you see these)'}),er=h('div',{class:'er'});
-  const rows=(ps||[]).filter(p=>!p.is_admin).map(p=>h('div',{class:'card','data-q':((p.display_name||'')+' '+(p.admin_name||'')+' '+p.username).toLowerCase()},
-    h('div',{style:'display:flex;align-items:center;gap:12px'},avP(p,40),h('div',{class:'t2'},h('b',{},(p.display_name||p.username)+(p.admin_name&&p.admin_name!==p.display_name?' ('+p.admin_name+')':'')+(p.is_active?'':' (off)')+(p.password_set?'':' · no password yet')+(isBannedP(p)?' · ⛔ banned':'')),h('small',{},'@'+p.username+(DV[p.id]?' · '+DV[p.id]+' device'+(DV[p.id]===1?'':'s'):'')+(N[p.id]?' · '+N[p.id]:'')))),
-    h('div',{class:'acts',style:'justify-content:flex-start'},
-      h('button',{class:'s',disabled:p.perm_explore===false?'':null,title:p.perm_explore===false?'Explore is turned off for this person':'Choose who this person can see in Explore',onclick:()=>exploreListDlg(p)},'Explore list'),h('button',{class:'s',onclick:()=>permDlg(p)},'Permissions'),h('button',{class:'s',onclick:()=>adminContacts(p)},'Contacts'),h('button',{class:'s',onclick:()=>adminMsg(p)},'Message'),h('button',{class:'s',onclick:()=>banDlg(p)},isBannedP(p)?'Ban options':'Ban'),h('button',{class:'s',onclick:()=>{const a=h('input',{type:'text',value:p.username}),b=h('input',{type:'text',value:p.admin_name||''}),c=h('input',{type:'text',value:N[p.id]||''}),e=h('div',{class:'er'});const o=modal(h('h3',{},'Edit user'),a,b,c,e,h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{onclick:async()=>{const r=await adm({action:'update',user_id:p.id,username:a.value.trim(),admin_name:b.value.trim(),notes:c.value.trim()});if(!r.ok)return e.textContent=r.d.error||'Failed';o.remove();admin('Saved')}},'Save')))}},'Edit'),
-      h('button',{class:'s',onclick:async()=>{if(await ask('Reset password for '+p.username+'?','Reset')){const r=await adm({action:'reset_password',user_id:p.id});admin(r.ok?'Reset done. They pick a new password next time they sign in.':r.d.error)}}},'Reset password'),
-      h('button',{class:'s',onclick:async()=>{await adm({action:p.is_active?'deactivate':'reactivate',user_id:p.id});admin(p.is_active?'Deactivated':'Reactivated')}},p.is_active?'Deactivate':'Reactivate'),
-      h('button',{class:'s',onclick:async()=>{if(await ask('Delete '+p.username+' and all their messages forever?','Delete',1)){await adm({action:'delete',user_id:p.id});admin('Deleted')}}},'Delete'))));
-  root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},h('div',{style:'display:flex;align-items:center;gap:8px'},btn('‹','Back',app),h('h1',{style:'margin:0;font-size:22px'},'Admin')),
-    reqCard(rqs,ps),unbanCard(ubs,ps),reportsCard(rps,ps),usageCard(us),h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Create a user'),rn,ru,rt,h('button',{onclick:async()=>{if(!rn.value.trim())return er.textContent='Enter their real name.';const r=await adm({action:'create',admin_name:rn.value.trim(),username:ru.value.trim(),notes:rt.value.trim()});if(!r.ok)return er.textContent=r.d.error||'Failed';admin('Created. Give them the username: '+r.d.user.username)}},'Create user'),er),
-    msg&&h('div',{class:'ok'},msg),adminSearch(rows),...rows)));
+  const N=Object.fromEntries((ns||[]).map(x=>[x.user_id,x.notes])),DV=Object.fromEntries((dvs||[]).map(r=>[r.user_id,r.n]));
+  S.adminUsers=ps||[];
+  const users=(ps||[]).filter(p=>!p.is_admin),nReq=(rqs||[]).length+(ubs||[]).length+(rps||[]).length;
+  const TABS=[['users','Users'],['requests','Requests'+(nReq?' ('+nReq+')':'')],['create','Add user'],['storage','Storage'],['security','Security']];
+  const createCard=()=>{
+    const rn=h('input',{type:'text',placeholder:'Real name'}),ru=h('input',{type:'text',placeholder:'Username (blank = automatic)',autocapitalize:'none'}),rt=h('input',{type:'text',placeholder:'Notes (only you see these)'}),er=h('div',{class:'er'});
+    return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Add a user'),rn,ru,rt,h('button',{onclick:async()=>{if(!rn.value.trim()){er.textContent='Enter their real name.';return}const r=await adm({action:'create',admin_name:rn.value.trim(),username:ru.value.trim(),notes:rt.value.trim()});if(!r.ok){er.textContent=r.d.error||'Failed';return}admin('Created. Give them the username: '+r.d.user.username,'users')}},'Create user'),er);
+  };
+  const securityCard=()=>h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Security'),h('div',{class:'mut'},'The admin panel locks itself after 15 minutes without use.'),h('div',{class:'acts',style:'justify-content:flex-start'},h('button',{class:'s',onclick:()=>pinView('set')},'Change PIN'),h('button',{class:'s',onclick:async()=>{await sb.rpc('admin_pin_lock');app()}},'Lock now')));
+  const render=()=>{
+    const tabs=h('div',{style:'display:flex;gap:6px;overflow-x:auto;padding-bottom:2px'},...TABS.map(([k,l])=>h('button',{class:S.atab===k?'':'s',style:'flex:none',onclick:()=>{S.atab=k;msg=null;render()}},l)));
+    let body;
+    if(S.atab==='users'){
+      const rows=users.map(p=>h('div',{class:'row','data-q':((p.display_name||'')+' '+(p.admin_name||'')+' '+p.username).toLowerCase(),onclick:()=>userSheet(p,N[p.id],DV[p.id])},avP(p,40),
+        h('div',{class:'t2'},h('b',{},(p.display_name||p.username)+(p.admin_name&&p.admin_name!==p.display_name?' ('+p.admin_name+')':'')),h('small',{},'@'+p.username+(p.is_active?'':' · off')+(p.password_set?'':' · new')+(isBannedP(p)?' · ⛔ banned':'')+(DV[p.id]?' · '+DV[p.id]+' device'+(DV[p.id]===1?'':'s'):''))),h('span',{class:'mut'},'›')));
+      body=[adminSearch(rows),h('div',{style:'display:flex;flex-direction:column;gap:2px'},...rows),users.length?null:h('div',{class:'mut'},'No users yet. Use Add user.')];
+    }else if(S.atab==='requests'){
+      body=[reqCard(rqs,ps),unbanCard(ubs,ps),reportsCard(rps,ps),nReq?null:h('div',{class:'mut'},'Nothing is waiting for you.')];
+    }else if(S.atab==='create')body=[createCard()];
+    else if(S.atab==='storage')body=[usageCard(us)||h('div',{class:'mut'},'Storage numbers are not available.')];
+    else body=[securityCard()];
+    root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},head(),tabs,msg?h('div',{class:'ok'},msg):null,...body)));
+  };
+  render();
 }
+function userSheet(p,notes,dev){
+  const act=(l,fn,cls)=>h('button',{class:cls||'s',onclick:()=>{o.remove();return fn()}},l);
+  const grp=(t,...b)=>h('div',{},h('div',{class:'mut',style:'margin:6px 0 4px'},t),h('div',{class:'acts',style:'justify-content:flex-start'},...b));
+  const off=p.perm_explore===false;
+  const o=modal(h('div',{style:'display:flex;align-items:center;gap:12px'},avP(p,52),h('div',{class:'t2'},h('b',{},p.display_name||p.username),h('small',{},'@'+p.username+(p.admin_name?' · '+p.admin_name:'')+(dev?' · '+dev+' device'+(dev===1?'':'s'):'')))),
+    notes?h('div',{class:'mut'},notes):null,
+    isBannedP(p)?h('div',{class:'er'},'⛔ Banned until '+new Date(p.banned_until).toLocaleString()):null,
+    grp('Chat',act('Message',()=>adminMsg(p)),act('Contacts',()=>adminContacts(p))),
+    grp('Explore',h('button',{class:'s',disabled:off?'':null,title:off?'Explore is turned off for this person':'',onclick:()=>{o.remove();exploreListDlg(p)}},'Explore list'),act('Permissions',()=>permDlg(p))),
+    grp('Moderation',act(isBannedP(p)?'Ban options':'Ban',()=>banDlg(p)),act('Reset password',async()=>{if(await ask('Reset password for '+p.username+'?','Reset')){const r=await adm({action:'reset_password',user_id:p.id});admin(r.ok?'Reset done. They pick a new password next time they sign in.':r.d.error)}}),act(p.is_active?'Deactivate':'Reactivate',async()=>{await adm({action:p.is_active?'deactivate':'reactivate',user_id:p.id});admin(p.is_active?'Deactivated':'Reactivated')})),
+    grp('Account',act('Edit details',()=>editUserDlg(p,notes)),act('Delete user',async()=>{if(await ask('Delete '+p.username+' and all their messages forever?','Delete',1)){await adm({action:'delete',user_id:p.id});admin('Deleted')}},'d')),
+    h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Close')));
+}
+function editUserDlg(p,notes){
+  const a=h('input',{type:'text',value:p.username,placeholder:'Username'}),b=h('input',{type:'text',value:p.admin_name||'',placeholder:'Real name'}),c=h('input',{type:'text',value:notes||'',placeholder:'Notes (only you see these)'}),e=h('div',{class:'er'});
+  const o=modal(h('h3',{},'Edit user'),a,b,c,e,h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{onclick:async()=>{const r=await adm({action:'update',user_id:p.id,username:a.value.trim(),admin_name:b.value.trim(),notes:c.value.trim()});if(!r.ok){e.textContent=r.d.error||'Failed';return}o.remove();admin('Saved')}},'Save')));
+}
+async function adminGate(){
+  const{data,error}=await sb.rpc('admin_pin_status');
+  if(error||!data){toast('Could not open the admin panel');return app()}
+  if(!data.set)return pinView('set');
+  if(data.unlocked)return admin();
+  pinView('enter');
+}
+function pinView(mode){
+  if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}
+  let v='',first=null,wait=false;
+  const dots=h('div',{style:'display:flex;gap:14px;justify-content:center;margin:6px 0'}),msg=h('div',{class:'er',style:'min-height:1.3em'}),title=h('h2',{style:'margin:0'}),sub=h('div',{class:'mut'});
+  const label=()=>{title.textContent=mode==='set'?(first===null?'Choose a 4-digit PIN':'Type it again'):'Admin PIN';sub.textContent=mode==='set'?'You will use this to open the admin panel.':'Enter your PIN to open the admin panel.'};
+  const drawDots=()=>dots.replaceChildren(...[0,1,2,3].map(i=>h('span',{style:'width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);background:'+(i<v.length?'var(--acc)':'transparent')})));
+  const reset=()=>{v='';label();drawDots();wait=false};
+  const press=async d=>{
+    if(wait||v.length>=4)return;v+=d;drawDots();if(v.length<4)return;
+    wait=true;msg.textContent='';
+    if(mode==='set'){
+      if(first===null){first=v;reset();return}
+      if(v!==first){msg.textContent='The two PINs did not match. Try again.';first=null;reset();return}
+      const{error}=await sb.rpc('admin_pin_set',{new_pin:v});
+      if(error){msg.textContent='Could not save the PIN.';first=null;reset();return}
+      return admin('PIN saved');
+    }
+    const{data}=await sb.rpc('admin_pin_verify',{pin:v});
+    if(data==='ok')return admin();
+    msg.textContent=data==='locked'?'Too many wrong tries. Try again in 10 minutes.':'Wrong PIN.';reset();
+  };
+  const key=(l,fn)=>h('button',{class:'s',style:'height:56px;font-size:20px;padding:0',onclick:fn},l);
+  const pad=h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto;width:100%'},...[...'123456789'].map(d=>key(d,()=>press(d))),key('⌫',()=>{if(!wait){v=v.slice(0,-1);drawDots()}}),key('0',()=>press('0')),key('✕',()=>mode==='set'&&S.atab?admin():app()));
+  S.pinKd=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace'&&!wait){v=v.slice(0,-1);drawDots()}};
+  document.addEventListener('keydown',S.pinKd);
+  label();drawDots();
+  gate(h('div',{style:'font-size:44px'},'🔒'),title,sub,dots,msg,pad);
+}
+function jumpTo(id){
+  const box=document.querySelector('.msgs'),el=box&&box.querySelector('[data-mid="'+id+'"]');
+  if(!el){toast('That message is no longer available');return}
+  el.scrollIntoView({block:'center',behavior:'smooth'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
+}
+const clickGo=()=>{const b=root.querySelector('.go');if(b&&!b.disabled)b.click()};
 applyTheme();boot();
 </script>
 </body>
