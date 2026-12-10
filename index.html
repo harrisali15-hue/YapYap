@@ -59,6 +59,7 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--ring
 .sw{display:flex;align-items:center;gap:8px}.sw input{width:18px;height:18px;padding:0}
 .hb{display:flex;justify-content:center;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line)}.hb button{background:none;padding:4px 10px;font-size:22px;border-radius:12px;line-height:1.2}.hb button:hover{background:var(--bg)}
 img.av{object-fit:cover}
+.m.gc{align-self:center;max-width:min(88%,340px);width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;border-radius:16px}.m.gc.me{background:var(--card);color:var(--ink)}.gh{font-weight:800;font-size:16px}
 button.busy{opacity:.65;cursor:progress}button.busy::after{content:'';display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
 .m.flash{animation:fl 1.6s ease}@keyframes fl{0%,60%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:none}}
 .sys{align-self:center;color:var(--mut);font-size:12px;background:var(--card);border-radius:999px;padding:3px 12px;margin:4px 0;text-align:center}
@@ -88,8 +89,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none;overflow-x:hidden}
 <body>
 <div id="app"></div>
 <script>
-const CHANGELOG=[{"v": "1.15.0", "notes": ["Explore: people who have not finished setting up their account no longer show up, and cannot be messaged", "The admin account now shows in Explore, and you can open their profile", "Tap anyone in Explore to see their profile", "The changelog is now its own page (Settings, bottom)"]},{"v": "1.14.0", "notes": ["See each device you are signed in on, roughly where it is (city and country) and when it was last used", "Sign out any single device from your list; it goes back to the sign-in screen within a minute", "Your device list refreshes by itself"]}, {"v": "1.13.0", "notes": ["Buttons that talk to the database or need confirming now show a spinner and cannot be pressed twice, including Sign in", "Tap the quoted message in a reply to jump back to the original, with a highlight"]}, {"v": "1.12.1", "notes": ["Fixed: the whole screen jumping upwards when the keyboard opens on phones and iPads (typing bar, search boxes)", "The emoji hotbar tucks away while the keyboard is open so the chat keeps its room", "Chat list header no longer wraps its buttons onto a second row on narrow tablets"]}, {"v": "1.12.0", "notes": ["Searching in Explore and New chat now happens as you type, no Find button", "People in your Explore list can be found by part of their name; everyone else needs the exact username", "Changelog no longer shows dates"]}, {"v": "1.11.0", "notes": ["Fixed: top bar buttons could be pushed off screen on phones and tablets", "Fixed: long names and text now truncate with ... instead of being cut off", "Fixed: Sign out now always signs you out, and never signs you back in", "Log out of all devices: loading screen, clear success or failure, no double taps", "Signed-in devices count only counts live sessions, with a Refresh button", "Chat no longer jumps down while you read older messages when someone types or sends", "Phone layout: pop-ups fit the screen and stay above the keyboard", "Explore: browse people, with a switch to hide yourself (Settings)", "Find people by name as well as exact username"]}, {"v": "1.10.0", "notes": ["New accounts get a funny quick tutorial before creating their password", "Then a short setup: name, profile picture, status, look and emoji hotbar (all skippable, all changeable later in Settings)"]}, {"v": "1.9.0", "notes": ["Group creators can mute a member for 1 to 24 hours; everyone sees a small notice", "Notices in group chats when someone is muted, added, removed or leaves", "Every group message shows the sender picture next to their name", "See how many devices you are signed in on (Settings)", "Group messages: only the author can see who has read them", "Group messages now stay 48 hours; private messages stay 24 hours after being read"]}, {"v": "1.8.0", "notes": ["Typing indicators show who is typing, with their picture and name", "Online status (green dot): you only show as online while Yap is on screen", "Chats reopen exactly where you left off, and open at the latest messages the first time", "@mentions in groups: type @ to pick a member; mentions are highlighted and flagged in the chat list", "Message anyone in a group from the member list", "Notification sound when a message arrives while Yap is in the background (Settings > Notification sound)", "Tab title shows your unread count"]}, {"v": "1.7.3", "notes": ["Long messages and long links now wrap inside the bubble instead of scrolling sideways", "If you change the theme and press Back without pressing Set, Yap asks whether to keep it"]}, {"v": "1.7.2", "notes": ["Small screens (phones, watches) work like WhatsApp: your chat list fills the screen and tapping a chat opens it full screen", "Chat list can be hidden on bigger screens with the « button, and shown again with ☰ in the chat header"]}, {"v": "1.7.1", "notes": ["Phone layout: photo, view-once, emoji, poll and timer buttons tuck behind a + button so the message box has room", "Compact layout for very small screens (folded phones, watches)", "Pinch-to-zoom is turned off so it feels like an app"]}, {"v": "1.7.0", "notes": ["Themes now have a Set button: pick to preview, press Set to keep it", "Background colors you can mix with any theme", "New emoji: 👺 (also floats up like 💀 😭 💅)", "Lighter, faster updates: only the chat that changed is reloaded", "Half-typed messages are kept when you open a profile or group tools", "Group name changes show in the open chat straight away", "Images keep working in chats left open for a long time"]}, {"v": "1.6.1", "notes": ["The keyboard now stays open after you send a message", "If a chat disappears while you are in it (removed or group closed) you go back to your chat list", "Typing no longer zooms the page on iPhones", "Chat list refreshes when you come back to the app"]}, {"v": "1.6.0", "notes": ["Now simply called Yap", "Find people by typing their full username", "Public and private accounts: private accounts approve chat requests first (Settings > Privacy)", "Profile view with real name, status, block and report", "Group tools: rename, remove people, Close group, and a new owner if the creator leaves", "Unread badges, chats sorted by latest message, and last-message time"]}, {"v": "1.5.0", "notes": ["Multi-line messages: Shift+Enter for a new line", "Laptop comforts: Esc closes pop-ups, paste or drag images into a chat", "Links are clickable, and emoji-only messages show big", "Status line under your name (set it in Settings)", "View-once photos: tap the eye button before sending a photo", "Forgot your password? After wrong tries you can send a reset request"]}, {"v": "1.4.1", "notes": ["Themes: Sky blue, Pink, Purple, Green and Yellow, chosen in Settings", "Light, Dark or Auto (follows your device) switch", "Your look is saved on each device; a new device starts with Sky blue and your device setting"]}, {"v": "1.4.0", "notes": ["Fixed: messages were never being marked as read, so Seen ticks and the 5-hour disappearing now work", "Seen shows as bold double ticks with the word Seen; messages only count as read while the chat is on screen", "No more jumping to the bottom while you read older messages", "Date separators in chats", "Floating emojis are limited so they never pile up", "Saving images is safer on iPhone and iPad, and HEIC photos are converted automatically", "Group photo and name changes show up live; old profile pictures are cleaned up", "Replying to a poll now shows the poll question", "Only your own site can talk to the server, and 5 wrong passwords lock an account for 10 minutes", "Removed leftover test code"]}, {"v": "1.3.1", "notes": ["Fixed a crash on the chat list when someone in a chat has no visible profile"]}, {"v": "1.3.0", "notes": ["Polls in groups: open (everyone sees who voted what) or anonymous (the sender reveals results later)", "Choose whether votes can be changed or are locked"]}, {"v": "1.2.0", "notes": ["New look: two-panel layout that fits any screen", "Install it as an app from your browser (Add to Home Screen)", "Reactions: double-tap for your first favourite, long-press for all five", "Your own 5-emoji hotbar in Settings, synced to your account", "Emoji keyboard (the 😭 button) with hundreds of emojis", "Floating 💀 😭 💅 and confetti 🎉, with soft sounds you can turn off", "Typing indicator, profile pictures, swipe right to reply", "Group photos, and the group creator can add people later", "Tap an image to open it and save it", "Read messages disappear after 5 hours unless kept", "Changelog lives under the version number in Settings"]}, {"v": "1.1.0", "notes": ["New two-panel layout with a roomier chat view", "Settings is now a full page, and you can change your name and username in the app", "Find people by typing their name or username, no full list", "Nicer buttons and message bubbles", "Pop-ups replaced with in-app forms", "Full-width layout that fits any screen, like Instagram DMs", "Tap an image to open it full screen and save it (on iPhone and iPad it goes to your photos)", "Changelog now opens from the version number at the bottom of Settings"]}, {"v": "1.0.1", "notes": ["Fixed a stray \"false\" under the search bar"]}, {"v": "1.0.0", "notes": ["First Yap release"]}];
-const ADMINLOG=[{"v": "1.15.0", "notes": ["Accounts with no password yet are hidden from Explore, search, chat requests and group adds, enforced in the database", "You show in everyone’s Explore, whatever their Explore list says", "Admin Changelog is now a separate page with its own version number"]},{"v": "1.14.0", "notes": ["Devices button for every user: each device with approximate city and country, flagged when it is in a different country from their first sign-in; sign out one device or all of them", "Users who have not set a password yet are marked \"no password yet\", listed first, and cannot be messaged", "Device counts refresh by themselves, with a Refresh devices button", "The admin panel locks the moment you leave it or the app goes to the background", "This admin changelog is only visible to the admin"]}, {"v": "1.13.0", "notes": ["Admin panel now opens with a 4-digit PIN (it locks itself after 15 minutes, and 5 wrong tries lock it for 10 minutes)", "Admin panel tidied into tabs: Users, Requests, Add user, Storage and Security; tap a user for all their actions in one place"]}, {"v": "1.12.0", "notes": ["Explore lists: the admin chooses exactly who each person can see in Explore (one way: A seeing B does not mean B sees A)", "Admin: Explore list button per user (available while that person’s Explore is on), plus a search box that filters users as you type"]}, {"v": "1.11.0", "notes": ["Admin: per-user permissions for Explore and creating groups"]}, {"v": "1.9.0", "notes": ["Admin: temporary read-only bans with a countdown, plus unban requests you can approve or reject", "Banned people can still read, receive and mark messages as seen, but cannot send anything", "Admin: Contacts view, Message button, profile pictures and display names across the panel", "Admin sees the device count for every user"]}, {"v": "1.6.1", "notes": ["Admin panel opens with a loading screen instead of a jumbled flash, and loads faster"]}, {"v": "1.6.0", "notes": ["Admin: reports screen"]}, {"v": "1.5.0", "notes": ["Password reset requests arrive in the admin panel", "Admin: change your own password, see password requests and a storage meter"]}, {"v": "1.1.0", "notes": ["Admin button right on the main screen"]}];
+const CHANGELOG=[{"v": "1.16.0", "notes": ["Games! Play live Tic-Tac-Toe and Connect Four with someone in a chat or group", "Start a game with the 🎮 button; invitations show up as cards in the chat", "Moves are checked on the server, so nobody can cheat or play out of turn", "Rematch with one tap, or resign from a game in progress", "Games use your own theme and colours", "Invitations expire after 15 minutes if nobody answers"]},{"v": "1.15.0", "notes": ["Explore: people who have not finished setting up their account no longer show up, and cannot be messaged", "The admin account now shows in Explore, and you can open their profile", "Tap anyone in Explore to see their profile", "The changelog is now its own page (Settings, bottom)"]},{"v": "1.14.0", "notes": ["See each device you are signed in on, roughly where it is (city and country) and when it was last used", "Sign out any single device from your list; it goes back to the sign-in screen within a minute", "Your device list refreshes by itself"]}, {"v": "1.13.0", "notes": ["Buttons that talk to the database or need confirming now show a spinner and cannot be pressed twice, including Sign in", "Tap the quoted message in a reply to jump back to the original, with a highlight"]}, {"v": "1.12.1", "notes": ["Fixed: the whole screen jumping upwards when the keyboard opens on phones and iPads (typing bar, search boxes)", "The emoji hotbar tucks away while the keyboard is open so the chat keeps its room", "Chat list header no longer wraps its buttons onto a second row on narrow tablets"]}, {"v": "1.12.0", "notes": ["Searching in Explore and New chat now happens as you type, no Find button", "People in your Explore list can be found by part of their name; everyone else needs the exact username", "Changelog no longer shows dates"]}, {"v": "1.11.0", "notes": ["Fixed: top bar buttons could be pushed off screen on phones and tablets", "Fixed: long names and text now truncate with ... instead of being cut off", "Fixed: Sign out now always signs you out, and never signs you back in", "Log out of all devices: loading screen, clear success or failure, no double taps", "Signed-in devices count only counts live sessions, with a Refresh button", "Chat no longer jumps down while you read older messages when someone types or sends", "Phone layout: pop-ups fit the screen and stay above the keyboard", "Explore: browse people, with a switch to hide yourself (Settings)", "Find people by name as well as exact username"]}, {"v": "1.10.0", "notes": ["New accounts get a funny quick tutorial before creating their password", "Then a short setup: name, profile picture, status, look and emoji hotbar (all skippable, all changeable later in Settings)"]}, {"v": "1.9.0", "notes": ["Group creators can mute a member for 1 to 24 hours; everyone sees a small notice", "Notices in group chats when someone is muted, added, removed or leaves", "Every group message shows the sender picture next to their name", "See how many devices you are signed in on (Settings)", "Group messages: only the author can see who has read them", "Group messages now stay 48 hours; private messages stay 24 hours after being read"]}, {"v": "1.8.0", "notes": ["Typing indicators show who is typing, with their picture and name", "Online status (green dot): you only show as online while Yap is on screen", "Chats reopen exactly where you left off, and open at the latest messages the first time", "@mentions in groups: type @ to pick a member; mentions are highlighted and flagged in the chat list", "Message anyone in a group from the member list", "Notification sound when a message arrives while Yap is in the background (Settings > Notification sound)", "Tab title shows your unread count"]}, {"v": "1.7.3", "notes": ["Long messages and long links now wrap inside the bubble instead of scrolling sideways", "If you change the theme and press Back without pressing Set, Yap asks whether to keep it"]}, {"v": "1.7.2", "notes": ["Small screens (phones, watches) work like WhatsApp: your chat list fills the screen and tapping a chat opens it full screen", "Chat list can be hidden on bigger screens with the « button, and shown again with ☰ in the chat header"]}, {"v": "1.7.1", "notes": ["Phone layout: photo, view-once, emoji, poll and timer buttons tuck behind a + button so the message box has room", "Compact layout for very small screens (folded phones, watches)", "Pinch-to-zoom is turned off so it feels like an app"]}, {"v": "1.7.0", "notes": ["Themes now have a Set button: pick to preview, press Set to keep it", "Background colors you can mix with any theme", "New emoji: 👺 (also floats up like 💀 😭 💅)", "Lighter, faster updates: only the chat that changed is reloaded", "Half-typed messages are kept when you open a profile or group tools", "Group name changes show in the open chat straight away", "Images keep working in chats left open for a long time"]}, {"v": "1.6.1", "notes": ["The keyboard now stays open after you send a message", "If a chat disappears while you are in it (removed or group closed) you go back to your chat list", "Typing no longer zooms the page on iPhones", "Chat list refreshes when you come back to the app"]}, {"v": "1.6.0", "notes": ["Now simply called Yap", "Find people by typing their full username", "Public and private accounts: private accounts approve chat requests first (Settings > Privacy)", "Profile view with real name, status, block and report", "Group tools: rename, remove people, Close group, and a new owner if the creator leaves", "Unread badges, chats sorted by latest message, and last-message time"]}, {"v": "1.5.0", "notes": ["Multi-line messages: Shift+Enter for a new line", "Laptop comforts: Esc closes pop-ups, paste or drag images into a chat", "Links are clickable, and emoji-only messages show big", "Status line under your name (set it in Settings)", "View-once photos: tap the eye button before sending a photo", "Forgot your password? After wrong tries you can send a reset request"]}, {"v": "1.4.1", "notes": ["Themes: Sky blue, Pink, Purple, Green and Yellow, chosen in Settings", "Light, Dark or Auto (follows your device) switch", "Your look is saved on each device; a new device starts with Sky blue and your device setting"]}, {"v": "1.4.0", "notes": ["Fixed: messages were never being marked as read, so Seen ticks and the 5-hour disappearing now work", "Seen shows as bold double ticks with the word Seen; messages only count as read while the chat is on screen", "No more jumping to the bottom while you read older messages", "Date separators in chats", "Floating emojis are limited so they never pile up", "Saving images is safer on iPhone and iPad, and HEIC photos are converted automatically", "Group photo and name changes show up live; old profile pictures are cleaned up", "Replying to a poll now shows the poll question", "Only your own site can talk to the server, and 5 wrong passwords lock an account for 10 minutes", "Removed leftover test code"]}, {"v": "1.3.1", "notes": ["Fixed a crash on the chat list when someone in a chat has no visible profile"]}, {"v": "1.3.0", "notes": ["Polls in groups: open (everyone sees who voted what) or anonymous (the sender reveals results later)", "Choose whether votes can be changed or are locked"]}, {"v": "1.2.0", "notes": ["New look: two-panel layout that fits any screen", "Install it as an app from your browser (Add to Home Screen)", "Reactions: double-tap for your first favourite, long-press for all five", "Your own 5-emoji hotbar in Settings, synced to your account", "Emoji keyboard (the 😭 button) with hundreds of emojis", "Floating 💀 😭 💅 and confetti 🎉, with soft sounds you can turn off", "Typing indicator, profile pictures, swipe right to reply", "Group photos, and the group creator can add people later", "Tap an image to open it and save it", "Read messages disappear after 5 hours unless kept", "Changelog lives under the version number in Settings"]}, {"v": "1.1.0", "notes": ["New two-panel layout with a roomier chat view", "Settings is now a full page, and you can change your name and username in the app", "Find people by typing their name or username, no full list", "Nicer buttons and message bubbles", "Pop-ups replaced with in-app forms", "Full-width layout that fits any screen, like Instagram DMs", "Tap an image to open it full screen and save it (on iPhone and iPad it goes to your photos)", "Changelog now opens from the version number at the bottom of Settings"]}, {"v": "1.0.1", "notes": ["Fixed a stray \"false\" under the search bar"]}, {"v": "1.0.0", "notes": ["First Yap release"]}];
+const ADMINLOG=[{"v": "1.16.0", "notes": ["Games permissions per person: Users > tap a person > Games switches games on or off, picks which games they can play and who can send invitations", "New Games tab: switch the whole games system, live games, group games or any single game on or off, and set limits for open games and invitations", "Every games permission or setting change is recorded in the audit log (Games tab)", "Switching games off ends the affected games and tells the players in the chat"]},{"v": "1.15.0", "notes": ["Accounts with no password yet are hidden from Explore, search, chat requests and group adds, enforced in the database", "You show in everyone’s Explore, whatever their Explore list says", "Admin Changelog is now a separate page with its own version number"]},{"v": "1.14.0", "notes": ["Devices button for every user: each device with approximate city and country, flagged when it is in a different country from their first sign-in; sign out one device or all of them", "Users who have not set a password yet are marked \"no password yet\", listed first, and cannot be messaged", "Device counts refresh by themselves, with a Refresh devices button", "The admin panel locks the moment you leave it or the app goes to the background", "This admin changelog is only visible to the admin"]}, {"v": "1.13.0", "notes": ["Admin panel now opens with a 4-digit PIN (it locks itself after 15 minutes, and 5 wrong tries lock it for 10 minutes)", "Admin panel tidied into tabs: Users, Requests, Add user, Storage and Security; tap a user for all their actions in one place"]}, {"v": "1.12.0", "notes": ["Explore lists: the admin chooses exactly who each person can see in Explore (one way: A seeing B does not mean B sees A)", "Admin: Explore list button per user (available while that person’s Explore is on), plus a search box that filters users as you type"]}, {"v": "1.11.0", "notes": ["Admin: per-user permissions for Explore and creating groups"]}, {"v": "1.9.0", "notes": ["Admin: temporary read-only bans with a countdown, plus unban requests you can approve or reject", "Banned people can still read, receive and mark messages as seen, but cannot send anything", "Admin: Contacts view, Message button, profile pictures and display names across the panel", "Admin sees the device count for every user"]}, {"v": "1.6.1", "notes": ["Admin panel opens with a loading screen instead of a jumbled flash, and loads faster"]}, {"v": "1.6.0", "notes": ["Admin: reports screen"]}, {"v": "1.5.0", "notes": ["Password reset requests arrive in the admin panel", "Admin: change your own password, see password requests and a storage meter"]}, {"v": "1.1.0", "notes": ["Admin button right on the main screen"]}];
 const VERSION=CHANGELOG[0].v,ADMIN_VERSION=ADMINLOG[0].v;
 
 const root=document.getElementById('app');
@@ -116,7 +117,7 @@ async function fn(name,body,auth){
   catch(e){return{ok:false,d:{error:'No connection'}}}
 }
 const adm=b=>fn('admin-users',b,true).then(r=>{if(!r.ok&&r.d&&r.d.error==='Not allowed')adminGate();return r});
-function setU(p){S.users[K(p.id)]={id:p.id,username:p.username,display:p.display_name,real:p.admin_name,admin:p.is_admin,on:p.is_active,pic:p.avatar_path?pubUrl(p.avatar_path):null,ap:p.avatar_path,status:p.status||'',priv:!!p.is_private,ban:p.banned_until,pe:p.perm_explore,pg:p.perm_groups,pa:p.perm_appear,ev:p.explore_visible}}
+function setU(p){S.users[K(p.id)]={id:p.id,username:p.username,display:p.display_name,real:p.admin_name,admin:p.is_admin,on:p.is_active,pic:p.avatar_path?pubUrl(p.avatar_path):null,ap:p.avatar_path,status:p.status||'',priv:!!p.is_private,ban:p.banned_until,pe:p.perm_explore,pg:p.perm_groups,pa:p.perm_appear,ev:p.explore_visible,gm:p.games_on,gi:p.games_invite,goff:p.games_off}}
 async function loadAll(){
   const{data:cm}=await sb.from('conversation_members').select('conversation_id,user_id,muted_until,conversations(id,is_group,name,image_path,created_by,created_at)');
   const by={};for(const r of cm||[]){const b=(by[r.conversation_id]=by[r.conversation_id]||{c:r.conversations,uids:[],mu:{}});b.uids.push(r.user_id);if(r.muted_until)b.mu[r.user_id]=r.muted_until}
@@ -124,7 +125,7 @@ async function loadAll(){
   const{data:ps}=await sb.from('profiles').select('*').in('id',ids);(ps||[]).forEach(setU);ids.forEach(i=>{const k=K(i);if(!S.users[k])S.users[k]={id:i,username:'unknown',display:'Unknown user',on:false}});
   const old=Object.fromEntries(S.chats.map(c=>[c.id,c]));
   S.chats=Object.values(by).filter(x=>x.c).map(x=>Object.assign(old[x.c.id]||{msgs:[]},{id:x.c.id,group:x.c.is_group,name:x.c.name,img:x.c.image_path?pubUrl(x.c.image_path):null,imgp:x.c.image_path,creator:x.c.created_by,created:new Date(x.c.created_at),uids:x.uids,mu:x.mu||{},members:x.uids.map(K)}));
-  await Promise.all(S.chats.map(loadMsgs));
+  await Promise.all(S.chats.map(loadMsgs));await loadGames();
   const rqr=await sb.rpc('my_requests');S.reqs=rqr.data||[];const bl=await sb.from('blocks').select('blocked_id');S.blocked=new Set((bl.data||[]).map(r=>r.blocked_id));S.ubReq=null;if(isBanned('me')){const q=await sb.from('unban_requests').select('status,created_at').eq('user_id',S.uid).order('created_at',{ascending:false}).limit(1);S.ubReq=(q.data||[])[0]||null}
   if(S.users.me&&S.users.me.admin){const b=await sb.rpc('admin_badge');S.reqN=b.data||0}
 }
@@ -140,7 +141,7 @@ async function loadMsgs(c){
   const PL={};(pl.data||[]).forEach(p=>{PL[p.message_id]={anon:p.anon,change:p.allow_change,rev:p.revealed,o:[],total:0}});
   (po.data||[]).forEach(o=>{if(PL[o.message_id])PL[o.message_id].o.push({id:o.id,t:o.label,n:null,v:[]})});
   (pst.data||[]).forEach(r=>{const p=PL[r.message_id];if(!p)return;const o=p.o.find(x=>x.id===r.option_id);if(!o)return;o.n=r.n;o.v=(r.voters||[]).map(K);p.total=r.total;if(r.mine)p.my=o.id});
-  c.msgs=L.map(m=>({id:m.id,from:K(m.sender_id),text:PL[m.id]?null:m.body,img:urls[m.image_path]||null,path:m.image_path,t:new Date(m.created_at),read:(rc[m.id]||0)>=c.uids.length-1,reply:m.reply_to,ttl:m.ttl_seconds,kept:m.kept_by?K(m.kept_by):null,rx:rxm[m.id],mr:myr.has(m.id),readers:rdr[m.id]||[],kind:m.kind,once:m.view_once,seen:seen.has(m.id),poll:PL[m.id]&&Object.assign(PL[m.id],{q:m.body})}));
+  c.msgs=L.map(m=>({id:m.id,from:K(m.sender_id),text:(PL[m.id]||m.kind==='game')?null:m.body,gid:m.kind==='game'?m.body:null,img:urls[m.image_path]||null,path:m.image_path,t:new Date(m.created_at),read:(rc[m.id]||0)>=c.uids.length-1,reply:m.reply_to,ttl:m.ttl_seconds,kept:m.kept_by?K(m.kept_by):null,rx:rxm[m.id],mr:myr.has(m.id),readers:rdr[m.id]||[],kind:m.kind,once:m.view_once,seen:seen.has(m.id),poll:PL[m.id]&&Object.assign(PL[m.id],{q:m.body})}));
 }
 async function refreshAll(){return refreshWith(loadAll)}
 async function refreshSome(ids){return refreshWith(()=>Promise.all(ids.map(id=>S.chats.find(c=>c.id===id)).filter(Boolean).map(loadMsgs)))}
@@ -252,7 +253,7 @@ async function boot(){
   if(!p||!p.is_active){await clearLocalSession();return loginView('Account not available')}
   setU(p);S.hot=(p.hotbar||'👍,❤️,😂,😮,😢').split(',').slice(0,5);
   if(!p.display_name)return onboard();
-  gate(logo(),h('div',{class:'mut'},'Loading your chats…'));await loadAll();app();S.ready=1;
+  gate(logo(),h('div',{class:'mut'},'Loading your chats…'));await loadAll();app();S.ready=1;loadGameMeta().then(()=>sideRefresh());
   if(!S.sub){S.sub=1;
     S.ch=sb.channel('live',{config:{broadcast:{self:false},presence:{key:S.uid}}})
       .on('postgres_changes',{event:'*',schema:'public',table:'messages'},live)
@@ -261,6 +262,9 @@ async function boot(){
       .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members'},live)
       .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},live)
       .on('postgres_changes',{event:'*',schema:'public',table:'chat_requests'},live)
+      .on('postgres_changes',{event:'*',schema:'public',table:'game_sessions'},gamesLive)
+      .on('postgres_changes',{event:'*',schema:'public',table:'game_players'},gamesLive)
+      .on('postgres_changes',{event:'*',schema:'public',table:'game_settings'},metaLive)
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},()=>live({table:'x'}))
       .on('broadcast',{event:'poll'},()=>live({table:'reactions'})).on('broadcast',{event:'typing'},({payload})=>typingIn(payload)).on('presence',{event:'sync'},()=>{S.online=new Set(Object.keys(S.ch.presenceState()));sideRefresh();const c=S.chats.find(x=>x.id===S.cur),cs=document.getElementById('cs');if(c&&cs)cs.textContent=subTitle(c)}).subscribe(st=>{if(st==='SUBSCRIBED')trackPresence()});
     setInterval(()=>{if(document.visibilityState==='visible'){refreshAll();sessionCheck()}},60000);window.addEventListener('focus',trackPresence);window.addEventListener('blur',trackPresence);window.addEventListener('pagehide',()=>{if(S.wasAdmin)lockKeep();if(S.ch)S.ch.untrack()});setInterval(trackPresence,30000);setInterval(()=>{if(S.draw&&S.cur)S.draw()},3000);document.addEventListener('visibilitychange',()=>{trackPresence();if(document.visibilityState==='hidden'&&S.wasAdmin){S.lockedBg=true;S.wasAdmin=false;lockKeep()}if(document.visibilityState==='visible'){if(S.lockedBg){S.lockedBg=false;adminGate()}sessionCheck();if(S.cur)markRead(S.cur);if(S.ready)refreshAll()}});
@@ -654,6 +658,190 @@ function exploreProfile(u){
   if(!S.users[u.id])S.users[u.id]={id:u.id,username:u.username,display:u.display_name,real:u.admin_name,status:u.status,pic:u.avatar_path?pubUrl(u.avatar_path):null,on:true,admin:!!u.is_admin};
   profileView(u.id);
 }
+S.games={};S.catalog=[];S.gset=null;S.gv=null;S.hubOpen=false;
+const GFAIL=m=>/duplicate|unique/i.test(m||'')?'You already have an open game of this kind in this chat.':(m||'Something went wrong');
+const canGames=()=>{const u=S.users.me,gs=S.gset;return !!u&&u.gm!==false&&(!gs||gs.games_on!==false)};
+const gcat=id=>(S.catalog||[]).find(x=>x.id===id);
+const gsig=id=>{const g=S.games&&S.games[id];return g?g.status+g.version+g.players.map(p=>p.status).join(''):'?'};
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+async function loadGameMeta(){
+  const[a,b]=await Promise.all([sb.from('game_catalog').select('*').order('sort'),sb.from('game_settings').select('*').eq('id',1).maybeSingle()]);
+  S.catalog=a.data||[];S.gset=b.data||null;
+}
+async function loadGames(){
+  const r=await sb.from('game_sessions').select('*,game_players(user_id,status,seat)').gte('created_at',new Date(Date.now()-3*864e5).toISOString()).order('created_at',{ascending:false}).limit(150);
+  if(r.error||!r.data)return;
+  const m={};r.data.forEach(g=>{m[g.id]=Object.assign({},g,{players:g.game_players||[]})});S.games=m;
+}
+let gtm=null,mtm=null;
+function gamesLive(){clearTimeout(gtm);gtm=setTimeout(async()=>{await loadGames();if(S.draw)S.draw();if(S.gv)gameView(S.gv,true);else if(S.hubOpen)gamesHub(S.hubConv,true);sideRefresh()},250)}
+function metaLive(){clearTimeout(mtm);mtm=setTimeout(async()=>{await loadGameMeta();sideRefresh();if(S.hubOpen)gamesHub(S.hubConv,true)},250)}
+const STATUS={invited:'Waiting for players',active:'In progress',finished:'Finished',cancelled:'Cancelled',declined:'Declined',expired:'Expired',abandoned:'Abandoned'};
+function resultText(g){
+  if(g.status!=='finished')return '';
+  if(g.result==='draw')return ' · Draw';
+  return g.winner_uid?' · '+(g.winner_uid===S.uid?'You won':nm(K(g.winner_uid))+' won')+(g.result==='forfeit'?' (resigned)':''):'';
+}
+const statusLabel=g=>(STATUS[g.status]||g.status)+resultText(g);
+function gameCard(m,c){
+  const g=S.games[m.gid];
+  if(!g)return h('div',{class:'m gc'},h('div',{class:'gh'},'🎮 Game'),h('small',{class:'mut'},'This game is no longer available'));
+  const cat=gcat(g.game)||{icon:'🎮',name:'Game'},mineCard=m.from==='me',me=g.players.find(p=>p.user_id===S.uid),st=g.status;
+  const names=g.players.map(p=>nm(K(p.user_id))+(p.status==='joined'?' ✓':p.status==='declined'?' ✕':' …')).join(' · ');
+  const btns=[];
+  if(st==='invited'&&me&&me.status==='invited')btns.push(h('button',{'data-busy':'Joining match…',onclick:()=>respondGame(g.id,true)},'Accept'),h('button',{class:'s','data-busy':'Declining…',onclick:()=>respondGame(g.id,false)},'Decline'));
+  else if(st==='invited'&&g.creator_id===S.uid)btns.push(h('button',{class:'s','data-busy':'Cancelling game…',onclick:()=>endGame(g.id)},'Cancel invitation'));
+  if(st==='active'&&me&&me.status==='joined')btns.push(h('button',{onclick:()=>gameView(g.id)},'Open game'));
+  if(st==='finished'&&me&&me.status==='joined')btns.push(h('button',{class:'s',onclick:()=>gameView(g.id)},'View result'));
+  return h('div',{class:'m gc'+(mineCard?' me':'')},h('div',{class:'gh'},cat.icon+' '+cat.name),h('div',{style:'font-size:13px'},(mineCard?'You':nm(m.from))+' started a game'),h('small',{class:'mut'},names),h('b',{style:'font-size:13px'},statusLabel(g)),btns.length?h('div',{class:'acts',style:'justify-content:flex-start'},...btns):null);
+}
+async function respondGame(id,accept){
+  const r=await sb.rpc('respond_game',{sid:id,accept});
+  if(r.error)toast(GFAIL(r.error.message));
+  else if(r.data==='expired')toast('That invitation has expired.');
+  else if(r.data==='closed')toast('That invitation is no longer open.');
+  await loadGames();if(S.draw)S.draw();
+  const g=S.games[id];if(accept&&g&&g.status==='active')gameView(id);
+}
+async function endGame(id){
+  const r=await sb.rpc('end_game',{sid:id});
+  if(r.error)toast(GFAIL(r.error.message));
+  await loadGames();if(S.draw)S.draw();if(S.gv)gameView(S.gv,true);
+}
+function gameBlock(cat){
+  const u=S.users.me||{},gs=S.gset||{};
+  if(gs.games_on===false)return 'Games are switched off';
+  if(gs.live_on===false)return 'Live games are switched off';
+  if((gs.disabled_games||[]).includes(cat.id))return 'Switched off';
+  if(u.gm===false)return 'Games are off for your account';
+  if((u.goff||[]).includes(cat.id))return 'Off for your account';
+  return '';
+}
+function gamesHub(convId,quiet){
+  S.hubOpen=true;S.hubConv=convId||null;S.gv=null;root.className='p';
+  const me=S.uid,mine=Object.values(S.games||{}).filter(g=>g.players.some(p=>p.user_id===me&&p.status!=='declined'));
+  const mp=g=>g.players.find(p=>p.user_id===me);
+  const inc=mine.filter(g=>g.status==='invited'&&mp(g).status==='invited'),act=mine.filter(g=>g.status==='active'&&mp(g).status==='joined');
+  const wait=mine.filter(g=>g.status==='invited'&&g.creator_id===me),done=mine.filter(g=>['finished','cancelled','declined','expired','abandoned'].includes(g.status)).slice(0,8);
+  const cname=g=>{const c=S.chats.find(x=>x.id===g.conv_id);return c?title(c):'a chat'};
+  const row=(g,...b)=>{const cat=gcat(g.game)||{icon:'🎮',name:'Game'};return h('div',{class:'row',style:'cursor:default'},h('div',{style:'font-size:24px;flex:none'},cat.icon),h('div',{class:'t2'},h('b',{},cat.name),h('small',{},cname(g)+' · '+statusLabel(g))),...b)};
+  const sec=(t,rows)=>rows.length?h('div',{class:'card'},h('h2',{style:'margin-top:0'},t),...rows):null;
+  const chat=convId?S.chats.find(x=>x.id===convId):null;
+  const games=(S.catalog||[]).filter(c=>c.ready&&c.live_mode).map(c=>{const why=gameBlock(c);return h('div',{class:'row',style:'cursor:default;opacity:'+(why?.5:1)},h('div',{style:'font-size:28px;flex:none'},c.icon),h('div',{class:'t2'},h('b',{},c.name),h('small',{},why||c.descr)),h('button',{disabled:why?'':null,'data-busy':'Opening…',onclick:()=>startGame(c,convId)},'Play'))});
+  root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},
+    h('div',{style:'display:flex;align-items:center;gap:8px'},btn('‹','Back',()=>{if(convId&&chat)S.cur=convId;app()}),h('h1',{style:'margin:0;font-size:22px'},'🎮 Games')),
+    chat?h('div',{class:'mut'},'Starting a game in: '+title(chat)):null,
+    sec('Invitations for you',inc.map(g=>row(g,h('button',{'data-busy':'Joining match…',onclick:()=>respondGame(g.id,true)},'Accept'),h('button',{class:'s','data-busy':'Declining…',onclick:()=>respondGame(g.id,false)},'Decline')))),
+    sec('Your games',act.map(g=>row(g,h('button',{onclick:()=>gameView(g.id)},'Open')))),
+    sec('Waiting for others',wait.map(g=>row(g,h('button',{class:'s','data-busy':'Cancelling game…',onclick:()=>endGame(g.id)},'Cancel')))),
+    h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Live games'),...(games.length?games:[h('div',{class:'mut'},'No games are available right now.')]),h('div',{class:'mut'},'Pick a game, then choose who to play with from your chats.')),
+    sec('Recent',done.map(g=>row(g,mp(g)&&g.status==='finished'?h('button',{class:'s',onclick:()=>gameView(g.id)},'View'):null))))));
+}
+function startGame(cat,convId){
+  if(convId){const c=S.chats.find(x=>x.id===convId);if(c)return pickPlayers(cat,c)}
+  const list=S.chats.slice().sort((a,b)=>lastT(b)-lastT(a));
+  const o=modal(h('h3',{},cat.icon+' '+cat.name),h('div',{class:'mut'},'Where do you want to play?'),...(list.length?list.map(c=>h('div',{class:'row',onclick:()=>{o.remove();pickPlayers(cat,c)}},cav(c,36),h('div',{class:'t2'},h('b',{},title(c)),h('small',{},c.group?'Group chat':'Direct chat')))):[h('div',{class:'mut'},'Start a chat first.')]),h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel')));
+}
+function pickPlayers(cat,c){
+  const rk=crypto.randomUUID(),others=c.members.filter(k=>k!=='me'),max=Math.max(1,Math.min(cat.max_players,(S.gset&&S.gset.max_players)||8)-1);
+  const sel=new Set(c.group?[]:others),er=h('div',{class:'er'}),list=h('div',{style:'display:flex;flex-direction:column;gap:2px'});
+  const why=k=>{const u=S.users[k]||{};if(u.gm===false)return 'games are off';if((u.goff||[]).includes(cat.id))return 'this game is off';return ''};
+  const draw=()=>list.replaceChildren(...others.map(k=>{
+    const w=why(k),cb=h('input',{type:'checkbox',checked:sel.has(k)?'':null,disabled:(w||!c.group)?'':null});
+    cb.onchange=()=>{er.textContent='';if(cb.checked){if(max===1)sel.clear();if(sel.size>=max){er.textContent='This game takes at most '+max+' opponent'+(max===1?'':'s')+'.';cb.checked=false;return}sel.add(k)}else sel.delete(k);draw()};
+    return h('label',{class:'row sw',style:'cursor:pointer;opacity:'+(w?.5:1)},c.group?cb:null,av(nm(k),32,k),h('div',{class:'t2'},h('b',{},nm(k)),h('small',{},w||(S.users[k]&&S.users[k].username?'@'+S.users[k].username:''))))}));
+  draw();
+  const o=modal(h('h3',{},cat.icon+' '+cat.name),h('div',{class:'mut'},c.group?'Choose who to play with in '+title(c)+(max===1?' (pick one person).':'.'):'Invite '+nm(others[0]||'?')+' to play?'),list,er,
+    h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{'data-busy':'Sending invitation…',onclick:async()=>{
+      er.textContent='';
+      if(!sel.size){er.textContent='Choose who to play with.';return}
+      const r=await sb.rpc('create_game',{conv:c.id,g:cat.id,invitees:[...sel].map(k=>S.users[k].id),k:rk});
+      if(r.error){er.textContent=GFAIL(r.error.message);return}
+      o.remove();toast('Invitation sent');await loadGames();S.cur=c.id;app();
+    }},'Send invitation')));
+}
+function tttBoard(g,sz,myTurn,mySeat,pend){
+  const st=g.state||{},b=st.board||[],line=st.line||[],cs=Math.floor((sz-16)/3);
+  return h('div',{style:'display:grid;grid-template-columns:repeat(3,'+cs+'px);gap:8px;justify-content:center'},...b.map((v,i)=>{
+    const p=pend&&pend.i===i,val=v||(p?mySeat+1:0),mine=mySeat>=0?val===mySeat+1:val===1,win=line.indexOf(i+1)>=0;
+    return h('div',{role:'button',style:'width:'+cs+'px;height:'+cs+'px;border-radius:14px;display:grid;place-items:center;font-size:'+Math.floor(cs*.55)+'px;font-weight:800;background:'+(win?'var(--mine)':'var(--card)')+';border:2px solid '+(win?'var(--acc)':'var(--line)')+';color:'+(mine?'var(--acc)':'var(--ink)')+';opacity:'+(p?.5:1)+';cursor:'+(myTurn&&!v?'pointer':'default'),onclick:()=>{if(myTurn&&!v&&!S.moving)playMove(g.id,{i})}},val===1?'✕':val===2?'◯':'')}));
+}
+function c4Board(g,sz,myTurn,mySeat,pend){
+  const st=g.state||{},b=st.board||[],line=st.line||[],cs=Math.floor((sz-32)/7);
+  const col=v=>v===0?'var(--bg)':(mySeat>=0?(v===mySeat+1?'var(--acc)':'var(--ink)'):(v===1?'var(--acc)':'var(--ink)'));
+  let pr=-1,pc=-1;if(pend){pc=pend.c;for(let r=5;r>=0;r--){if(b[r*7+pc]===0){pr=r;break}}}
+  const cells=[];
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){const i=r*7+c,v=b[i]||0,isP=r===pr&&c===pc,win=line.indexOf(i+1)>=0;
+    cells.push(h('div',{style:'width:'+cs+'px;height:'+cs+'px;border-radius:50%;background:'+(isP?col(mySeat+1):col(v))+';opacity:'+(isP?.5:1)+';border:2px solid '+(win?'var(--acc)':'var(--line)')+';box-shadow:'+(win?'0 0 0 3px var(--acc)':'none')}))}
+  return h('div',{style:'display:grid;grid-template-columns:repeat(7,'+cs+'px);gap:4px;padding:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;justify-content:center;width:fit-content;margin:0 auto;cursor:'+(myTurn?'pointer':'default'),onclick:e=>{if(!myTurn||S.moving)return;const rc=e.currentTarget.getBoundingClientRect(),c=Math.floor((e.clientX-rc.left-8)/(cs+4));if(c>=0&&c<7)playMove(g.id,{c})}},...cells);
+}
+async function playMove(id,mv){
+  const g=S.games[id];if(!g||S.moving)return;
+  S.moving=true;S.pend=Object.assign({sid:id},mv);gameView(id,true);
+  try{const r=await withTimeout(sb.rpc('game_move',{sid:id,mv,expect:g.version}),12000);if(r.error)toast(GFAIL(r.error.message))}
+  catch(e){toast('Slow connection. Checking the game…')}
+  S.moving=false;S.pend=null;
+  await loadGames();if(S.gv===id)gameView(id,true);
+}
+function gameView(id,quiet){
+  const g=S.games[id];if(!g){toast('That game is no longer available');return app()}
+  S.gv=id;S.hubOpen=false;root.className='p';
+  const cat=gcat(g.game)||{name:'Game',icon:'🎮'},me=g.players.find(p=>p.user_id===S.uid),mySeat=me&&me.status==='joined'?me.seat:-1;
+  const myTurn=g.status==='active'&&g.turn_uid===S.uid&&!S.moving,pend=S.pend&&S.pend.sid===id?S.pend:null;
+  const sz=Math.floor(Math.min(innerWidth-32,(window.visualViewport?visualViewport.height:innerHeight)*.5,420));
+  const mark=p=>g.game==='tictactoe'?(p.seat===0?'✕':'◯'):h('span',{style:'color:'+(mySeat>=0?(p.seat===mySeat?'var(--acc)':'var(--ink)'):(p.seat===0?'var(--acc)':'var(--ink)'))},'●');
+  const chip=p=>{const k=K(p.user_id),turn=g.status==='active'&&g.turn_uid===p.user_id;return h('div',{style:'display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid '+(turn?'var(--acc)':'var(--line)')},h('div',{class:'aw'},av(nm(k),32,k),isOnline(k)?h('span',{class:'od'}):null),h('div',{class:'t2'},h('b',{},k==='me'?'You':nm(k)),h('small',{},mark(p),p.status==='invited'?' invited':'')))};
+  const players=g.players.filter(p=>p.status!=='declined').sort((a,b)=>(a.seat==null?9:a.seat)-(b.seat==null?9:b.seat));
+  let text='';
+  if(g.status==='active')text=g.turn_uid===S.uid?'Your turn':'Waiting for '+nm(K(g.turn_uid))+'…';
+  else if(g.status==='finished')text=g.result==='draw'?'It\u2019s a draw':g.winner_uid===S.uid?'You won! 🎉':nm(K(g.winner_uid))+' won'+(g.result==='forfeit'?' (resigned)':'');
+  else if(g.status==='invited')text='Waiting for the other player to accept…';
+  else text=STATUS[g.status]||g.status;
+  const board=g.status==='invited'?null:g.game==='connect4'?c4Board(g,sz,myTurn,mySeat,pend):tttBoard(g,sz,myTurn,mySeat,pend);
+  const btns=[];
+  if(g.status==='active'&&me&&me.status==='joined')btns.push(h('button',{class:'d','data-busy':'Resigning…',onclick:async()=>{if(await ask('Resign this game? Your opponent wins.','Resign',1))await endGame(id)}},'Resign'));
+  if(g.status==='finished'&&me&&me.status==='joined')btns.push(h('button',{'data-busy':'Creating rematch…',onclick:async()=>{const r=await sb.rpc('rematch_game',{sid:id});if(r.error){toast(GFAIL(r.error.message));return}await loadGames();const n=S.games[r.data];if(n&&n.status==='active')gameView(r.data);else{toast('Rematch invitation sent');S.cur=g.conv_id;app()}}},'Rematch'));
+  if(g.status==='invited'&&g.creator_id===S.uid)btns.push(h('button',{class:'s','data-busy':'Cancelling game…',onclick:()=>endGame(id)},'Cancel invitation'));
+  btns.push(h('button',{class:'s',onclick:()=>{S.cur=g.conv_id;app()}},'Back to chat'));
+  root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg',style:'align-items:center'},
+    h('div',{style:'display:flex;align-items:center;gap:8px;width:100%'},btn('‹','Back',()=>{S.cur=g.conv_id;app()}),h('h1',{style:'margin:0;font-size:22px'},cat.icon+' '+cat.name)),
+    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;justify-content:center'},...players.map(chip)),
+    h('div',{style:'font-size:20px;font-weight:800;text-align:center'},text),
+    board,
+    h('div',{class:'acts',style:'justify-content:center'},...btns))));
+}
+async function gamePermDlg(p){
+  if(!S.catalog||!S.catalog.length)await loadGameMeta();
+  const on=h('input',{type:'checkbox',checked:p.games_on!==false?'':null}),inv=h('input',{type:'checkbox',checked:p.games_invite!==false?'':null}),off=new Set(p.games_off||[]);
+  const why=h('input',{type:'text',placeholder:'Reason (optional)'}),er=h('div',{class:'er'}),note=h('div',{class:'mut'});
+  const rows=(S.catalog||[]).map(c=>{const cb=h('input',{type:'checkbox',checked:off.has(c.id)?null:''});cb.onchange=()=>{if(cb.checked)off.delete(c.id);else off.add(c.id)};
+    return h('label',{class:'sw'},cb,c.icon+' '+c.name+' ',h('small',{class:'mut'},(c.live_mode?'live':'')+(c.live_mode&&c.async_mode?' + ':'')+(c.async_mode?'async':'')+(c.ready?'':' · coming soon')))});
+  const upd=()=>{note.textContent=on.checked?'Individual games apply while Games is on.':'Games is off: none of the games below can be used, whatever their switches say. Their open games will be ended.';rows.forEach(r=>{r.style.opacity=on.checked?1:.45})};
+  on.onchange=upd;upd();
+  const o=modal(h('h3',{},'🎮 Games: '+(p.display_name||p.username)),h('label',{class:'sw'},on,'Games enabled'),note,h('div',{class:'mut',style:'margin-top:4px'},'Individual games'),...rows,h('label',{class:'sw'},inv,'Can send game invitations'),why,er,
+    h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Cancel'),h('button',{'data-busy':'Saving…',onclick:async()=>{const r=await sb.rpc('admin_set_game_perms',{uid:p.id,p_on:on.checked,p_invite:inv.checked,p_off:[...off],reason:why.value});if(r.error){er.textContent='Could not save.';return}o.remove();admin('Games permissions saved')}},'Save')));
+}
+const auditTitle=a=>a.action==='game_permissions'?'Games permissions changed for '+(a.target_label||'a user'):a.action==='game_settings'?'Games settings changed':a.action;
+const auditDiff=a=>{const o=a.old_val||{},n=a.new_val||{};return Object.keys(n).filter(k=>JSON.stringify(o[k])!==JSON.stringify(n[k])).map(k=>k+': '+JSON.stringify(o[k])+' → '+JSON.stringify(n[k])).join('; ')||'No change'};
+function gamesAdminBody(){
+  const wrap=h('div',{style:'display:flex;flex-direction:column;gap:12px'},h('div',{class:'mut'},'Loading…'));
+  (async()=>{
+    if(!S.catalog||!S.catalog.length)await loadGameMeta();
+    const gs=S.gset||{},dis=new Set(gs.disabled_games||[]);
+    const sw=(v,l)=>{const c=h('input',{type:'checkbox',checked:v?'':null});return[c,h('label',{class:'sw'},c,l)]};
+    const[ga,la]=sw(gs.games_on!==false,'Games system'),[gb,lb]=sw(gs.live_on!==false,'Live games'),[gc,lc]=sw(gs.async_on!==false,'Asynchronous games'),[gd,ld]=sw(gs.group_on!==false,'Games in group chats');
+    const per=(S.catalog||[]).map(c=>{const cb=h('input',{type:'checkbox',checked:dis.has(c.id)?null:''});cb.onchange=()=>{if(cb.checked)dis.delete(c.id);else dis.add(c.id)};return h('label',{class:'sw'},cb,c.icon+' '+c.name+(c.ready?'':' (coming soon)'))});
+    const num=(v,mn,mx)=>h('input',{type:'number',min:mn,max:mx,value:v,style:'width:90px'});
+    const ma=num(gs.max_active||3,1,20),mpl=num(gs.max_players||8,2,16),ir=num(gs.inv_per_hour||30,1,200),why=h('input',{type:'text',placeholder:'Reason (optional)'}),er=h('div',{class:'er'});
+    const settings=h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Games settings'),h('div',{class:'mut'},'These override every person\u2019s own game permissions.'),la,lb,lc,ld,h('div',{class:'mut',style:'margin-top:6px'},'Individual games'),...per,
+      h('div',{class:'f'},h('span',{class:'mut'},'Open games per person'),ma),h('div',{class:'f'},h('span',{class:'mut'},'Most players in a game'),mpl),h('div',{class:'f'},h('span',{class:'mut'},'Invitations per hour'),ir),why,er,
+      h('button',{'data-busy':'Saving…',onclick:async()=>{const r=await sb.rpc('admin_set_game_settings',{s:{games_on:ga.checked,live_on:gb.checked,async_on:gc.checked,group_on:gd.checked,disabled_games:[...dis],max_active:+ma.value,max_players:+mpl.value,inv_per_hour:+ir.value},reason:why.value});if(r.error){er.textContent='Could not save.';return}await loadGameMeta();admin('Games settings saved','games')}},'Save settings'));
+    const au=await sb.from('admin_audit').select('*').order('created_at',{ascending:false}).limit(40),rows=au.data||[];
+    const audit=h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Audit log'),...(rows.length?rows.map(a=>h('div',{style:'border-top:1px solid var(--line);padding:6px 0;font-size:13px'},h('b',{},auditTitle(a)),h('div',{class:'mut'},new Date(a.created_at).toLocaleString()+(a.reason?' · '+a.reason:'')),h('div',{class:'mut'},auditDiff(a)))):[h('div',{class:'mut'},'No changes recorded yet.')]));
+    wrap.replaceChildren(settings,audit);
+  })();
+  return wrap;
+}
 function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2200)}
 function modal(...k){const o=h('div',{class:'ov',onclick:e=>{if(e.target===o)o.remove()}},h('div',{},...k));document.body.append(o);return o}
 function ask(text,label,danger){return new Promise(r=>{const o=modal(h('h3',{},text),h('div',{class:'acts'},h('button',{class:'s',onclick:()=>{o.remove();r(false)}},'Cancel'),h('button',{class:danger?'d':'',onclick:()=>{o.remove();r(true)}},label)))})}
@@ -661,16 +849,16 @@ function ask(text,label,danger){return new Promise(r=>{const o=modal(h('h3',{},t
 function side(){
   const ord=[...S.chats].sort((a,b)=>lastT(b)-lastT(a));const tot=S.chats.reduce((a,c)=>a+unreadN(c),0);document.title=(tot?'('+tot+') ':'')+'Yap';
   return h('div',{class:'side'},
-    h('div',{class:'top'},h('h1',{},'Yap'),btn('＋','New chat',()=>newChat(0)),canExplore()?btn('🔍','Explore',exploreView):null,canGroup()?btn('👥','New group',()=>newChat(1)):null,S.users.me.admin&&btn(S.reqN?'🛡 '+S.reqN:'🛡','Admin panel',adminGate),btn('⚙','Settings',()=>settings()),S.cur&&h('button',{class:'i hidebtn',title:'Hide chat list','aria-label':'Hide chat list',onclick:()=>{S.nos=true;saveNos();app()}},'«')),
+    h('div',{class:'top'},h('h1',{},'Yap'),btn('＋','New chat',()=>newChat(0)),canExplore()?btn('🔍','Explore',exploreView):null,canGames()?btn('🎮','Games',()=>gamesHub()):null,canGroup()?btn('👥','New group',()=>newChat(1)):null,S.users.me.admin&&btn(S.reqN?'🛡 '+S.reqN:'🛡','Admin panel',adminGate),btn('⚙','Settings',()=>settings()),S.cur&&h('button',{class:'i hidebtn',title:'Hide chat list','aria-label':'Hide chat list',onclick:()=>{S.nos=true;saveNos();app()}},'«')),
     banBar(),h('div',{class:'list'},reqBox(),...ord.map(c=>{
       const l=c.msgs[c.msgs.length-1],n=unreadN(c);
       return h('div',{class:'row'+(S.cur===c.id?' on':''),onclick:()=>{S.cur=c.id;app()}},avWrap(c,44),
-        h('div',{class:'t2'},h('b',{style:n?'font-weight:800':''},title(c)),h('small',{style:n?'color:var(--ink);font-weight:600':''},l?(l.from==='me'?'You: ':'')+(l.text||(l.poll?'Poll: '+l.poll.q:'Photo')):'No messages yet')),
+        h('div',{class:'t2'},h('b',{style:n?'font-weight:800':''},title(c)),h('small',{style:n?'color:var(--ink);font-weight:600':''},l?(l.from==='me'?'You: ':'')+(l.text||(l.poll?'Poll: '+l.poll.q:l.gid?'🎮 Game':'Photo')):'No messages yet')),
         h('div',{style:'display:flex;flex-direction:column;align-items:flex-end;gap:4px'},h('small',{class:'mut'},l?shortT(l.t):''),n?h('span',{style:'background:var(--acc);color:var(--on);border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px'},(hasMentionUnread(c)?'@ ':'')+n):null));
     })));
 }
 function app(){
-  clearInterval(S.atimer);if(S.wasAdmin){S.wasAdmin=false;lockNow()}if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}applyTheme();let c=S.chats.find(x=>x.id===S.cur);if(!c)S.cur=null;root.className=(S.cur?'c':'')+(S.nos&&S.cur?' nos':'');
+  S.gv=null;S.hubOpen=false;clearInterval(S.atimer);if(S.wasAdmin){S.wasAdmin=false;lockNow()}if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}applyTheme();let c=S.chats.find(x=>x.id===S.cur);if(!c)S.cur=null;root.className=(S.cur?'c':'')+(S.nos&&S.cur?' nos':'');
   root.replaceChildren(side(),c?chatPane(c):h('div',{class:'main'},h('div',{class:'empty'},h('div',{class:'big'},'Yap'),h('div',{},'Pick a chat on the left, or start a new one.'),h('button',{onclick:()=>newChat(0)},'New chat'))));
 }
 
@@ -681,7 +869,7 @@ function chatPane(c){
     file=h('input',{type:'file',accept:'image/*',style:'display:none'});
   let reply=null,once=false;const mp=h('div',{class:'mp'});const onceBtn=h('button',{class:'i',title:'Send the next photo as view once','aria-label':'View once',onclick:()=>{once=!once;onceBtn.style.background=once?'var(--mine)':'';toast(once?'Next photo: view once':'View once is off')}},'👁');const epBox=h('div');const toggleEp=()=>{if(epBox.firstChild)epBox.replaceChildren();else epBox.append(emojiPanel(e=>{txt.value+=e;txt.focus()}))};
   const setR=()=>{rb.style.display=reply?'flex':'none';rb.replaceChildren(...(reply?['Replying to '+nm(reply.from)+': '+(reply.text||(reply.poll?'Poll: '+reply.poll.q:'Photo')).slice(0,50),h('button',{class:'s',onclick:()=>{reply=null;setR()}},'✕')]:[]))};
-  let first=true,last='';const draw=()=>{const sig=c.msgs.map(m=>m.id+(m.read?1:0)+(m.kept||'')+JSON.stringify(m.rx||0)+JSON.stringify(m.poll||0)+(m.img?'i':'')).join('|')+typerKey(c);if(sig===last&&!first)return;last=sig;const sc=c.sc,near=first?(!sc||sc.bottom):box.scrollHeight-box.scrollTop-box.clientHeight<30,keep=(first&&sc&&!sc.bottom)?sc.top:box.scrollTop;box.replaceChildren(...c.msgs.flatMap((m,i)=>[i===0||c.msgs[i-1].t.toDateString()!==m.t.toDateString()?h('div',{class:'dsep'},dayLabel(m.t)):null,bubble(m,c,r=>{reply=r;setR();txt.focus()},draw)]).filter(Boolean),...typingBubble(c));c.msgs.forEach(x=>{x.nw=0});box.scrollTop=near?box.scrollHeight:keep;box.dataset.stick=near?'1':'0';first=false};S.draw=draw;markRead(c.id);
+  let first=true,last='';const draw=()=>{const sig=c.msgs.map(m=>m.id+(m.read?1:0)+(m.kept||'')+JSON.stringify(m.rx||0)+JSON.stringify(m.poll||0)+(m.img?'i':'')+(m.gid?gsig(m.gid):'')).join('|')+typerKey(c);if(sig===last&&!first)return;last=sig;const sc=c.sc,near=first?(!sc||sc.bottom):box.scrollHeight-box.scrollTop-box.clientHeight<30,keep=(first&&sc&&!sc.bottom)?sc.top:box.scrollTop;box.replaceChildren(...c.msgs.flatMap((m,i)=>[i===0||c.msgs[i-1].t.toDateString()!==m.t.toDateString()?h('div',{class:'dsep'},dayLabel(m.t)):null,bubble(m,c,r=>{reply=r;setR();txt.focus()},draw)]).filter(Boolean),...typingBubble(c));c.msgs.forEach(x=>{x.nw=0});box.scrollTop=near?box.scrollHeight:keep;box.dataset.stick=near?'1':'0';first=false};S.draw=draw;markRead(c.id);
   box.onscroll=()=>{c.sc={top:box.scrollTop,bottom:box.scrollHeight-box.scrollTop-box.clientHeight<30}};
   box.ontouchstart=box.onwheel=()=>{box.dataset.u='1'};
   box.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG'&&box.dataset.stick==='1')box.scrollTop=box.scrollHeight},true);
@@ -706,10 +894,11 @@ function chatPane(c){
       h('div',{class:'t2',style:'cursor:pointer',onclick:()=>{if(c.group)groupInfo(c);else profileView(other(c))}},h('b',{id:'ct'},title(c)),h('small',{id:'cs'},subTitle(c))),
       c.group&&h('button',{class:'s',onclick:()=>groupInfo(c)},'Group info')),
     banBar(),muteBar(c),box,rb,epBox,mp,h('div',{class:'hb'},...S.hot.map(e=>h('button',{onclick:()=>{txt.value+=e;txt.focus()}},e))),
-    h('div',{class:'bar',id:'bar'},h('button',{class:'i plus',title:'More','aria-label':'More',onpointerdown:e=>{e.preventDefault()},onclick:()=>{document.getElementById('bar').classList.toggle('open')}},'＋'),h('div',{class:'tools'},btn('📷','Send an image',()=>file.click()),onceBtn,btn('😭','Emoji',toggleEp),c.group&&btn('📊','New poll',()=>newPoll(c)),ttl),file,txt,h('button',{onpointerdown:e=>{e.preventDefault()},onclick:()=>{send();txt.focus()}},'Send')));
+    h('div',{class:'bar',id:'bar'},h('button',{class:'i plus',title:'More','aria-label':'More',onpointerdown:e=>{e.preventDefault()},onclick:()=>{document.getElementById('bar').classList.toggle('open')}},'＋'),h('div',{class:'tools'},btn('📷','Send an image',()=>file.click()),onceBtn,btn('😭','Emoji',toggleEp),canGames()?btn('🎮','Games',()=>gamesHub(c.id)):null,c.group&&btn('📊','New poll',()=>newPoll(c)),ttl),file,txt,h('button',{onpointerdown:e=>{e.preventDefault()},onclick:()=>{send();txt.focus()}},'Send')));
 }
 function bubble(m,c,onReply,draw){
   if(m.kind==='system')return h('div',{class:'sys'},m.text);
+  if(m.gid)return gameCard(m,c);
   const mine=m.from==='me',rep=m.reply&&c.msgs.find(x=>x.id===m.reply);
   let tmr;
   const open=()=>{
@@ -819,7 +1008,7 @@ async function admin(msg,tab){
   S.adminUsers=ps||[];
   const refreshDV=async()=>{const r=await sb.rpc('admin_devices');if(!r.data)return;Object.keys(DV).forEach(k=>{delete DV[k]});r.data.forEach(x=>{DV[x.user_id]=x.n});render()};
   const users=(ps||[]).filter(p=>!p.is_admin).sort((a,b)=>(a.password_set===b.password_set?0:(a.password_set?1:-1))),nReq=(rqs||[]).length+(ubs||[]).length+(rps||[]).length;
-  const nopw=users.filter(p=>!p.password_set).length;const TABS=[['users','Users'+(nopw?' (⚠ '+nopw+')':'')],['requests','Requests'+(nReq?' ('+nReq+')':'')],['create','Add user'],['storage','Storage'],['security','Security']];
+  const nopw=users.filter(p=>!p.password_set).length;const TABS=[['users','Users'+(nopw?' (⚠ '+nopw+')':'')],['requests','Requests'+(nReq?' ('+nReq+')':'')],['create','Add user'],['storage','Storage'],['security','Security'],['games','🎮 Games']];
   const createCard=()=>{
     const rn=h('input',{type:'text',placeholder:'Real name'}),ru=h('input',{type:'text',placeholder:'Username (blank = automatic)',autocapitalize:'none'}),rt=h('input',{type:'text',placeholder:'Notes (only you see these)'}),er=h('div',{class:'er'});
     return h('div',{class:'card'},h('h2',{style:'margin-top:0'},'Add a user'),rn,ru,rt,h('button',{onclick:async()=>{if(!rn.value.trim()){er.textContent='Enter their real name.';return}const r=await adm({action:'create',admin_name:rn.value.trim(),username:ru.value.trim(),notes:rt.value.trim()});if(!r.ok){er.textContent=r.d.error||'Failed';return}admin('Created. Give them the username: '+r.d.user.username,'users')}},'Create user'),er);
@@ -836,7 +1025,7 @@ async function admin(msg,tab){
       body=[reqCard(rqs,ps),unbanCard(ubs,ps),reportsCard(rps,ps),nReq?null:h('div',{class:'mut'},'Nothing is waiting for you.')];
     }else if(S.atab==='create')body=[createCard()];
     else if(S.atab==='storage')body=[usageCard(us)||h('div',{class:'mut'},'Storage numbers are not available.')];
-    else body=[securityCard()];
+    else if(S.atab==='games')body=[gamesAdminBody()];else body=[securityCard()];
     root.replaceChildren(h('div',{class:'page'},h('div',{class:'pg'},head(),tabs,msg?h('div',{class:'ok'},msg):null,...body)));
   };
   render();
@@ -851,7 +1040,7 @@ function userSheet(p,notes,dev){
     notes?h('div',{class:'mut'},notes):null,
     isBannedP(p)?h('div',{class:'er'},'⛔ Banned until '+new Date(p.banned_until).toLocaleString()):null,
     grp('Chat',h('button',{class:'s',disabled:p.password_set?null:'',title:p.password_set?'':'No password yet',onclick:()=>{o.remove();adminMsg(p)}},'Message'),act('Contacts',()=>adminContacts(p)),act('Devices',()=>devicesDlg(p))),
-    grp('Explore',h('button',{class:'s',disabled:off?'':null,title:off?'Explore is turned off for this person':'',onclick:()=>{o.remove();exploreListDlg(p)}},'Explore list'),act('Permissions',()=>permDlg(p))),
+    grp('Explore',h('button',{class:'s',disabled:off?'':null,title:off?'Explore is turned off for this person':'',onclick:()=>{o.remove();exploreListDlg(p)}},'Explore list'),act('Permissions',()=>permDlg(p)),act('🎮 Games',()=>gamePermDlg(p))),
     grp('Moderation',act(isBannedP(p)?'Ban options':'Ban',()=>banDlg(p)),act('Reset password',async()=>{if(await ask('Reset password for '+p.username+'?','Reset')){const r=await adm({action:'reset_password',user_id:p.id});admin(r.ok?'Reset done. They pick a new password next time they sign in.':r.d.error)}}),act(p.is_active?'Deactivate':'Reactivate',async()=>{await adm({action:p.is_active?'deactivate':'reactivate',user_id:p.id});admin(p.is_active?'Deactivated':'Reactivated')})),
     grp('Account',act('Edit details',()=>editUserDlg(p,notes)),act('Delete user',async()=>{if(await ask('Delete '+p.username+' and all their messages forever?','Delete',1)){await adm({action:'delete',user_id:p.id});admin('Deleted')}},'d')),
     h('div',{class:'acts'},h('button',{class:'s',onclick:()=>o.remove()},'Close')));
@@ -905,4 +1094,4 @@ const clickGo=()=>{const b=root.querySelector('.go');if(b&&!b.disabled)b.click()
 applyTheme();boot();
 </script>
 </body>
-</html>
+  </html>
