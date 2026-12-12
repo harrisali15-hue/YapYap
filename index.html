@@ -688,8 +688,10 @@ async function loadGames(){
   if(r.error||!r.data)return;
   const m={};r.data.forEach(g=>{m[g.id]=Object.assign({},g,{players:g.game_players||[]})});S.games=m;
 }
-let gtm=null,mtm=null;
-function gamesLive(){clearTimeout(gtm);gtm=setTimeout(async()=>{await loadGames();if(S.draw)S.draw();if(S.gv)gameView(S.gv,true);else if(S.hubOpen)gamesHub(S.hubConv,true);sideRefresh()},250)}
+let gtm=null,mtm=null;S.turns=new Set();
+function yourTurn(){const now=new Set(Object.values(S.games).filter(g=>g.status==='active'&&g.turn_uid===S.uid&&g.game!=='exactsecond').map(g=>g.id));
+  now.forEach(id=>{if(!S.turns.has(id)&&S.ready&&!(S.gv===id&&document.visibilityState==='visible')){const g=S.games[id];toast('Your turn: '+((gcat(g.game)||{}).name||'game'));notifSound()}});S.turns=now}
+function gamesLive(){clearTimeout(gtm);gtm=setTimeout(async()=>{await loadGames();yourTurn();if(S.draw)S.draw();if(S.gv)gameView(S.gv,true);else if(S.hubOpen)gamesHub(S.hubConv,true);sideRefresh()},250)}
 function metaLive(){clearTimeout(mtm);mtm=setTimeout(async()=>{await loadGameMeta();sideRefresh();if(S.hubOpen)gamesHub(S.hubConv,true)},250)}
 const STATUS={invited:'Waiting for players',active:'In progress',finished:'Finished',cancelled:'Cancelled',declined:'Declined',expired:'Expired',abandoned:'Abandoned'};
 function resultText(g){
@@ -1052,7 +1054,7 @@ holdbomb:{t:'Hold the Bomb',d:'The bomb has a secret fuse. Hold to burn it, let 
 for(const k in NV)LOGO[k]=[NV[k].c,`<g transform="translate(5 5) scale(.6)">${NV[k].i}</g>`];
 const grad=k=>`background:linear-gradient(160deg,${NV[k].g},${NV[k].c});color:#fff`;
 const pill='background:#fff;color:#12151c;font-weight:800',nfont='font-family:"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif';
-function nervePage(bg,...k){root.className='p';S.gv=null;S.hubOpen=false;root.replaceChildren(h('div',{class:'page',style:nfont+';'+bg},h('div',{class:'pg',style:'min-height:100%'},...k)))}
+function nervePage(bg,...k){root.className='p';S.gv=null;S.hubOpen=false;try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}root.replaceChildren(h('div',{class:'page',style:nfont+';-webkit-touch-callout:none;'+bg},h('div',{class:'pg',style:'min-height:100%'},...k)))}
 function nerveHome(conv){
   nervePage('background:linear-gradient(165deg,#f7f3ec,#e9e2d3);color:#12151c',
     h('button',{style:'align-self:flex-start;background:#12151c;color:#fff',onclick:()=>gamesHub(conv)},'← Games'),
@@ -1089,7 +1091,8 @@ function exCard(c,inChat){
     !c.over&&!played&&!mine?h('div',{class:'acts'},h('button',{style:pill,onclick:()=>exPlay(c)},'Play'),h('button',{style:'background:#0003',onclick:async()=>{await sb.rpc('ex_act',{cid:c.id,act:'decline'});gamesLive()}},'Decline')):null);
 }
 function nerveView(g){
-  if(S.nbusy===g.id)return;
+  if(S.nbusy===g.id&&Date.now()-S.nat<90000&&root.querySelector('[data-tap]'))return;
+  S.nbusy=null;
   S.gv=g.id;S.hubOpen=false;root.className='p';
   const k=g.game,st=g.state||{},me=S.uid,mine=g.players.find(p=>p.user_id===me&&p.status==='joined'),done=(st.done||[]).includes(me),over=g.status==='finished',myTurn=g.status==='active'&&mine&&(k==='exactsecond'?!done:g.turn_uid===me);
   const big=h('div',{style:'font-size:min(24vw,130px);font-weight:800;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums'}),who=h('b',{style:'font-size:22px'}),hint=h('div'),list=h('div');
@@ -1104,9 +1107,10 @@ function nerveView(g){
   const finish=async(act)=>{const secs=(performance.now()-t0)/1000;cancelAnimationFrame(raf);clearInterval(poll);t0=0;const b=await begun;const r=b.error?b:await sb.rpc('nerve_act',{sid:g.id,act,secs});S.nbusy=null;if(r.error)toast(GFAIL(r.error.message));else if(r.data&&navigator.vibrate)navigator.vibrate(k==='holdbomb'?[80,40,300]:250);await loadGames();if(S.gv===g.id)gameView(g.id,true)};
   const down=e=>{if(e)e.preventDefault();if(!myTurn)return;
     if(t0){if(k!=='holdbomb')finish('stop');return}
-    if(S.nbusy)return;S.nbusy=g.id;t0=performance.now();begun=sb.rpc('nerve_act',{sid:g.id,act:'begin'});who.textContent=k==='holdbomb'?'Holding…':'Tap to stop';hint.textContent='';
+    if(S.nbusy&&Date.now()-S.nat<90000)return;S.nbusy=g.id;S.nat=Date.now();t0=performance.now();begun=sb.rpc('nerve_act',{sid:g.id,act:'begin'});who.textContent=k==='holdbomb'?'Holding…':'Tap to stop';hint.textContent='';
     if(k==='exactsecond')big.textContent='…';
     if(k==='dontgoover'){const base=+st.t||0,tick=()=>{if(!t0||!big.isConnected)return;big.textContent=(base+(performance.now()-t0)/1000).toFixed(2);raf=requestAnimationFrame(tick)};tick()}
+    if(k==='holdbomb'&&st.fuse!=null){const left=st.fuse-(st.used||0),tk=()=>{if(!t0||!big.isConnected)return;hint.textContent=Math.max(0,left-(performance.now()-t0)/1000).toFixed(2)+'s left';raf=requestAnimationFrame(tk)};tk()}
     if(k==='holdbomb'){poll=setInterval(async()=>{if(!big.isConnected){clearInterval(poll);S.nbusy=null;return}const r=await sb.rpc('nerve_act',{sid:g.id,act:'check'});if(r.data&&t0){clearInterval(poll);t0=0;S.nbusy=null;navigator.vibrate&&navigator.vibrate([80,40,300]);await loadGames();if(S.gv===g.id)gameView(g.id,true)}},350)}};
   const up=()=>{if(k==='holdbomb'&&t0)finish('stop')};
   const bg=over&&st.loser===me?'background:radial-gradient(120% 120% at 20% 0%,#ff6a55,#c4160f 70%);color:#fff':grad(k);
@@ -1114,7 +1118,7 @@ function nerveView(g){
     h('div',{'data-tap':'1',style:'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:55vh;touch-action:none;user-select:none;-webkit-user-select:none',onpointerdown:down,onpointerup:up,onpointercancel:up,onpointerleave:up,oncontextmenu:e=>e.preventDefault()},who,big,hint,list),
     g.status==='active'&&mine&&k!=='exactsecond'&&st.running&&!myTurn?h('button',{style:'background:#0003',onclick:async()=>{const r=await sb.rpc('nerve_act',{sid:g.id,act:'kick'});if(r.error)toast('They are not away yet (needs 90 seconds)');else{await loadGames();gameView(g.id,true)}}},'Player away? Remove them'):null,
     g.status==='active'&&mine?h('button',{style:'background:#0003',onclick:async()=>{if(await ask('Resign this game?','Resign',1)){S.nbusy=null;await endGame(g.id)}}},'Resign'):null,
-    over&&mine?h('button',{style:pill,onclick:async()=>{const r=await sb.rpc('create_game',{conv:g.conv_id,g:k,invitees:g.players.filter(p=>p.user_id!==me&&p.status==='joined').map(p=>p.user_id),k:'rm-'+g.id+'-'+me});if(r.error)return toast(GFAIL(r.error.message));await sb.rpc('nerve_setup',{sid:r.data,v:st.val,easy_mode:k==='holdbomb'&&st.fuse!=null&&!st.loser});S.cur=g.conv_id;await loadGames();await refreshAll();app()}},'Play again'):null);
+    over&&mine?h('button',{style:pill,onclick:async()=>{const r=await sb.rpc('create_game',{conv:g.conv_id,g:k,invitees:g.players.filter(p=>p.user_id!==me&&p.status==='joined').map(p=>p.user_id),k:crypto.randomUUID()});if(r.error)return toast(GFAIL(r.error.message));await sb.rpc('nerve_setup',{sid:r.data,v:st.val,easy_mode:!!st.easy});S.cur=g.conv_id;await loadGames();await refreshAll();app()}},'Play again'):null);
   S.gv=g.id;
 }
 const tapKey=(e,type)=>{const t=root.querySelector('[data-tap]');if(!t||e.repeat||document.querySelector('.ov')||(e.key!==' '&&e.key!=='Enter')||document.activeElement.tagName==='BUTTON')return;e.preventDefault();t.dispatchEvent(new PointerEvent(type,{cancelable:true}))};
@@ -1249,7 +1253,7 @@ function side(){
     })));
 }
 function app(){
-  S.gv=null;S.hubOpen=false;S.atab=null;clearInterval(S.atimer);if(S.wasAdmin){S.wasAdmin=false;lockNow()}if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}applyTheme();let c=S.chats.find(x=>x.id===S.cur);if(!c)S.cur=null;root.className=(S.cur?'c':'')+(S.nos&&S.cur?' nos':'');
+  S.gv=null;S.hubOpen=false;S.atab=null;S.nbusy=null;S.moving=false;clearInterval(S.atimer);if(S.wasAdmin){S.wasAdmin=false;lockNow()}if(S.pinKd){document.removeEventListener('keydown',S.pinKd);S.pinKd=null}applyTheme();let c=S.chats.find(x=>x.id===S.cur);if(!c)S.cur=null;root.className=(S.cur?'c':'')+(S.nos&&S.cur?' nos':'');
   root.replaceChildren(side(),c?chatPane(c):h('div',{class:'main'},h('div',{class:'empty'},h('div',{class:'big'},'Yap'),h('div',{},'Pick a chat on the left, or start a new one.'),h('button',{onclick:()=>newChat(0)},'New chat'))));
 }
 
